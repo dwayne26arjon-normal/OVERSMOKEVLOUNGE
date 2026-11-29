@@ -133,12 +133,18 @@ class RefundRequestController extends Controller
             abort(404);
         }
 
+        $originalName = basename(str_replace('\\', '/', (string) $evidence->original_name));
+        $downloadName = $originalName !== ''
+            ? $originalName
+            : 'refund-evidence-'.$evidence->id.($extension !== '' ? '.'.$extension : '');
+
         return $disk->download(
             $evidence->path,
-            'refund-evidence-'.$evidence->id.($extension !== '' ? '.'.$extension : ''),
+            $downloadName,
             [
                 'Content-Type' => $evidence->mime_type,
                 'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'private, no-store',
             ],
         );
     }

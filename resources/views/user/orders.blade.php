@@ -207,7 +207,13 @@
                                     @if ($order->refundRequest->evidences->isNotEmpty())
                                         <div class="refund-evidence-list">
                                             @foreach ($order->refundRequest->evidences as $evidence)
-                                                <a href="{{ route('refund-evidence.download', $evidence) }}">{{ $evidence->purpose === 'payment_qr' ? 'Download e-wallet QR code' : 'Download evidence '.$loop->iteration }}</a>
+                                                @php
+                                                    $evidenceExtension = pathinfo($evidence->path, PATHINFO_EXTENSION);
+                                                    $evidenceDownloadName = $evidence->purpose === 'payment_qr'
+                                                        ? 'e-wallet-qr'.($evidenceExtension !== '' ? '.'.$evidenceExtension : '')
+                                                        : 'refund-evidence-'.$evidence->id.($evidenceExtension !== '' ? '.'.$evidenceExtension : '');
+                                                @endphp
+                                                <a href="{{ route('refund-evidence.download', $evidence) }}" download="{{ $evidenceDownloadName }}">{{ $evidence->purpose === 'payment_qr' ? 'Download e-wallet QR code' : 'Download evidence '.$loop->iteration }}</a>
                                             @endforeach
                                         </div>
                                     @endif

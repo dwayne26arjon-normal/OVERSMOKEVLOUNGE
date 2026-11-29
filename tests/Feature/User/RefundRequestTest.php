@@ -78,6 +78,7 @@ class RefundRequestTest extends TestCase
         $this->actingAs($customer, 'web')
             ->get(route('refund-evidence.download', $refundRequest->evidences->first()))
             ->assertOk()
+            ->assertDownload()
             ->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->actingAs($customer, 'web')
             ->get(route('refund-evidence.download', $paymentQr))

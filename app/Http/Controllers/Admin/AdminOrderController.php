@@ -217,22 +217,76 @@ class AdminOrderController extends Controller
 
         $filename = sprintf('sales_%s_%s.csv', $range, now()->format('Ymd'));
 
-        return response()->streamDownload(function () use ($orders) {
+        $salesTotal = (float) $orders->sum(fn (Order $order) => (float) $order->total);
+
+        return response()->streamDownload(function () use ($orders, $salesTotal) {
             $handle = fopen('php://output', 'w');
 
-            fputcsv($handle, ['Order Number', 'Customer Name', 'Customer Email', 'Status', 'Total', 'Items', 'Created At']);
+            fputcsv($handle, [
+                'Order Number',
+                'Customer Name',
+                'Customer Email',
+                'Status',
+                'Order Total',
+                'Product',
+                'Brand',
+                'Variant',
+                'Quantity',
+                'Unit Price',
+                'Line Total',
+                'Created At',
+            ]);
 
             foreach ($orders as $order) {
-                fputcsv($handle, [
-                    $order->order_number,
-                    $order->customer_name,
-                    $order->customer_email,
-                    ucfirst($order->status),
-                    number_format((float) $order->total, 2, '.', ''),
-                    $order->items->count(),
-                    $order->created_at->format('Y-m-d H:i:s'),
-                ]);
+                if ($order->items->isEmpty()) {
+                    fputcsv($handle, [
+                        $order->order_number,
+                        $order->customer_name,
+                        $order->customer_email,
+                        ucfirst($order->status),
+                        number_format((float) $order->total, 2, '.', ''),
+                        '',
+                        '',
+                        '',
+                        '',
+                        '',
+                        '',
+                        $order->created_at->format('Y-m-d H:i:s'),
+                    ]);
+                } else {
+                    foreach ($order->items as $item) {
+                        fputcsv($handle, [
+                            $order->order_number,
+                            $order->customer_name,
+                            $order->customer_email,
+                            ucfirst($order->status),
+                            number_format((float) $order->total, 2, '.', ''),
+                            $item->product_name,
+                            $item->brand,
+                            $item->color,
+                            $item->quantity,
+                            number_format((float) $item->unit_price, 2, '.', ''),
+                            number_format((float) $item->quantity * (float) $item->unit_price, 2, '.', ''),
+                            $order->created_at->format('Y-m-d H:i:s'),
+                        ]);
+                    }
+                }
             }
+
+            fputcsv($handle, [
+                'Range Total Sales',
+                '',
+                '',
+                '',
+                number_format($salesTotal, 2, '.', ''),
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+                '',
+            ]);
 
             fclose($handle);
         }, $filename, ['Content-Type' => 'text/csv; charset=utf-8']);

@@ -205,12 +205,32 @@ class AdminOrderManagementTest extends TestCase
     {
         $admin = $this->createAdmin();
         $order = $this->createOrder();
+        $order->items()->create([
+            'product_name' => 'Fruit Juice',
+            'brand' => 'Cloud Co',
+            'category' => 'Juice',
+            'color' => 'Mango',
+            'quantity' => 2,
+            'unit_price' => 250,
+        ]);
 
-        $this->actingAs($admin, 'admin')
-            ->get(route('admin.orders.sales.export', ['range' => 'day']))
+        $response = $this->actingAs($admin, 'admin')
+            ->get(route('admin.orders.sales.export', ['range' => 'day']));
+
+        $response
             ->assertOk()
             ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
             ->assertHeader('Content-Disposition');
+
+        $csv = $response->streamedContent();
+        $this->assertStringContainsString('Order Total', $csv);
+        $this->assertStringContainsString('Fruit Juice', $csv);
+        $this->assertStringContainsString('Cloud Co', $csv);
+        $this->assertStringContainsString('Mango', $csv);
+        $this->assertStringContainsString('2', $csv);
+        $this->assertStringContainsString('250.00', $csv);
+        $this->assertStringContainsString('500.00', $csv);
+        $this->assertStringContainsString('Range Total Sales', $csv);
     }
 
     public function test_cancelling_order_restores_stock_and_reopening_reserves_it_again(): void

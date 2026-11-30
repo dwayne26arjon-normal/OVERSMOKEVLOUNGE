@@ -212,6 +212,17 @@
                 <button class="delete-confirm-button" id="confirmProductDelete" type="button">Delete product</button>
             </div>
         </dialog>
+        <dialog class="delete-confirm-dialog save-confirm-dialog" id="saveConfirmDialog" aria-labelledby="saveConfirmTitle" aria-describedby="saveConfirmMessage">
+            <div class="delete-dialog-icon" aria-hidden="true">?</div>
+            <h2 id="saveConfirmTitle">Save changes?</h2>
+            <p id="saveConfirmMessage">Save your changes to “{{ $product->name }}”?</p>
+            <div class="delete-dialog-actions">
+                <form method="dialog">
+                    <button class="secondary-button" type="submit">Cancel</button>
+                </form>
+                <button class="action-confirm-button" id="confirmSaveChanges" type="button">Save changes</button>
+            </div>
+        </dialog>
     @endif
 @endsection
 
@@ -280,6 +291,7 @@
         .delete-button:hover { color: #ff9aa7; }
         .delete-confirm-dialog { width: min(390px, calc(100vw - 32px)); padding: 24px; border: 1px solid #393044; border-radius: 12px; background: #17141f; color: #f4f1ff; box-shadow: 0 22px 70px rgba(0,0,0,.55); }
         .delete-confirm-dialog::backdrop { background: rgba(5,4,8,.72); backdrop-filter: blur(3px); }
+        .save-confirm-dialog .delete-dialog-icon { border-color: rgba(165,130,255,.3); background: rgba(112,69,235,.12); color: #c4b1ff; }
         .delete-dialog-icon { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(255,120,136,.3); border-radius: 50%; background: rgba(151,34,52,.15); color: #ff7888; font-size: 20px; font-weight: 700; }
         .delete-confirm-dialog h2 { margin: 15px 0 6px; font: 600 17px 'Outfit', sans-serif; }
         .delete-confirm-dialog p { margin: 0; color: #aaa4b2; font-size: 11px; line-height: 1.5; }
@@ -287,6 +299,8 @@
         .delete-dialog-actions form { margin: 0; }
         .delete-confirm-button { min-height: 32px; padding: 0 12px; border: 1px solid #9a3445; border-radius: 6px; background: #8d293a; color: #fff; font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
         .delete-confirm-button:hover { background: #a83246; }
+        .action-confirm-button { min-height: 32px; padding: 0 12px; border: 1px solid #7045eb; border-radius: 6px; background: #6034d8; color: #fff; font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
+        .action-confirm-button:hover { background: #7045eb; }
         @media (max-width: 780px) { .product-form { grid-template-columns: 1fr; } }
         @media (max-width: 460px) {
             .form-two { grid-template-columns: 1fr; gap: 0; }
@@ -313,9 +327,13 @@
         const variantEditor = document.getElementById('variant-editor');
         const variantList = document.getElementById('variant-list');
         const addVariantButton = document.getElementById('add-variant');
+        const productForm = document.querySelector('.product-form');
         const openDeleteConfirm = document.getElementById('openDeleteConfirm');
         const deleteConfirmDialog = document.getElementById('deleteConfirmDialog');
         const confirmProductDelete = document.getElementById('confirmProductDelete');
+        const saveConfirmDialog = document.getElementById('saveConfirmDialog');
+        const confirmSaveChanges = document.getElementById('confirmSaveChanges');
+        let skipSaveConfirmation = false;
 
         [['image', 'image-preview', 'image-placeholder'], ['featured_image', 'featured-image-preview', 'featured-image-placeholder']]
             .forEach(([inputId, previewId, placeholderId]) => {
@@ -446,6 +464,32 @@
             if (!variantList.children.length && !variantEditor.hidden) addVariantRow();
         });
         syncCategory();
+
+        productForm?.addEventListener('submit', event => {
+            if (!saveConfirmDialog || skipSaveConfirmation) {
+                skipSaveConfirmation = false;
+                return;
+            }
+
+            event.preventDefault();
+            saveConfirmDialog.showModal();
+            confirmSaveChanges.focus();
+        });
+
+        confirmSaveChanges?.addEventListener('click', () => {
+            if (!productForm.reportValidity()) {
+                saveConfirmDialog.close();
+                return;
+            }
+
+            skipSaveConfirmation = true;
+            saveConfirmDialog.close();
+            productForm.requestSubmit();
+        });
+
+        saveConfirmDialog?.addEventListener('click', event => {
+            if (event.target === saveConfirmDialog) saveConfirmDialog.close();
+        });
 
         openDeleteConfirm?.addEventListener('click', () => {
             deleteConfirmDialog.showModal();

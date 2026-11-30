@@ -209,6 +209,32 @@ class AdminProductManagementTest extends TestCase
             ->assertSee('Enter custom category');
     }
 
+    public function test_admin_product_edit_and_save_actions_require_confirmation(): void
+    {
+        $admin = $this->createAdmin();
+        $product = Product::create([
+            'name' => 'Confirm Pod',
+            'category' => 'Pod System',
+            'price' => 1200,
+            'stock' => 10,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.products.index'))
+            ->assertOk()
+            ->assertSee('data-edit-confirm', false)
+            ->assertSee('id="editConfirmDialog"', false)
+            ->assertSee('id="confirmProductEdit"', false);
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.products.edit', $product))
+            ->assertOk()
+            ->assertSee('id="saveConfirmDialog"', false)
+            ->assertSee('id="confirmSaveChanges"', false)
+            ->assertSee('Save your changes to “Confirm Pod”?');
+    }
+
     public function test_product_created_by_admin_appears_in_customer_store(): void
     {
         $admin = $this->createAdmin();

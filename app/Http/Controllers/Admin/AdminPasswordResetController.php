@@ -37,7 +37,9 @@ class AdminPasswordResetController extends Controller
         if ($admin) {
             $existingCode = DB::table('password_reset_tokens')->where('email', $admin->email)->first();
             if ($existingCode && now()->diffInSeconds(Carbon::parse($existingCode->created_at)) < 60) {
-                return back()->with('status', 'If an owner or staff account exists for that email, a reset code has been sent. Wait a minute before requesting another code.');
+                return redirect()
+                    ->route('admin.password.code', ['email' => $email])
+                    ->with('status', 'If an owner or staff account exists for that email, a reset code has been sent. Wait a minute before requesting another code.');
             }
 
             $code = (string) random_int(100000, 999999);

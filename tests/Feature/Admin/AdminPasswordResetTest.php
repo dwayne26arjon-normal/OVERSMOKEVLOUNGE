@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\User;
 use App\Notifications\AdminPasswordResetCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -60,6 +61,31 @@ class AdminPasswordResetTest extends TestCase
 
         $this->post(route('admin.password.email'), ['email' => $customer->email])
             ->assertRedirect(route('admin.password.code', ['email' => $customer->email]));
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_admin_is_sent_to_code_entry_when_requesting_again_during_cooldown(): void
+    {
+        Notification::fake();
+        $admin = User::factory()->create([
+            'email' => 'owner@example.com',
+            'is_admin' => true,
+        ]);
+        DB::table('password_reset_tokens')->insert([
+            'email' => $admin->email,
+            'token' => Hash::make('123456'),
+            'created_at' => now(),
+        ]);
+
+        $this->post(route('admin.password.email'), ['email' => $admin->email])
+            ->assertRedirect(route('admin.password.code', ['email' => $admin->email]))
+            ->assertSessionHas('status', 'If an owner or staff account exists for that email, a reset code has been sent. Wait a minute before requesting another code.');
+
+        $this->get(route('admin.password.code', ['email' => $admin->email]))
+            ->assertOk()
+            ->assertSee('Verify your code')
+            ->assertSee($admin->email);
 
         Notification::assertNothingSent();
     }

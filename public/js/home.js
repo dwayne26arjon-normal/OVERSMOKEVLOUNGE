@@ -198,6 +198,7 @@
         $('showMore').dataset.open = '';
         $('showMore').textContent = 'Show More ⌄';
         $('showMore').setAttribute('aria-expanded', 'false');
+        $('brandOptions').classList.remove('is-scrollable');
         document.querySelectorAll('.extra-brand').forEach(el => el.style.display = 'none');
         document.querySelectorAll('.brand-item').forEach(el => el.style.display = '');
         applyFilters();
@@ -205,7 +206,9 @@
 
     /* ---------- Brand search + show more ---------- */
     $('brandSearch').addEventListener('input', e => {
-        const q = e.target.value.toLowerCase();
+        const q = e.target.value.trim().toLowerCase();
+        const expanded = $('showMore').dataset.open === '1';
+        $('brandOptions').classList.toggle('is-scrollable', expanded || Boolean(q));
         document.querySelectorAll('.brand-item').forEach(el => {
             const match = el.textContent.toLowerCase().includes(q);
             el.style.display = match && (!el.classList.contains('extra-brand') || $('showMore').dataset.open || q) ? 'flex' : 'none';
@@ -214,11 +217,13 @@
     $('showMore').addEventListener('click', e => {
         const button = e.currentTarget;
         const open = button.dataset.open !== '1';
+        const query = $('brandSearch').value.trim().toLowerCase();
         button.dataset.open = open ? '1' : '';
         button.setAttribute('aria-expanded', String(open));
+        $('brandOptions').classList.toggle('is-scrollable', open || Boolean(query));
         document.querySelectorAll('.extra-brand').forEach(el => {
-            const matchesSearch = el.textContent.toLowerCase().includes($('brandSearch').value.trim().toLowerCase());
-            el.style.display = open && matchesSearch ? 'flex' : 'none';
+            const matchesSearch = el.textContent.toLowerCase().includes(query);
+            el.style.display = (open || query) && matchesSearch ? 'flex' : 'none';
         });
         button.textContent = open ? 'Show Less ⌃' : 'Show More ⌄';
     });

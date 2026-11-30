@@ -158,14 +158,14 @@
             restore.dataset.action = 'restore';
             restore.dataset.index = index;
             restore.textContent = 'Restore';
-            const dismiss = document.createElement('button');
-            dismiss.type = 'button';
-            dismiss.className = 'dismiss-removed';
-            dismiss.dataset.action = 'dismiss';
-            dismiss.dataset.index = index;
-            dismiss.setAttribute('aria-label', `Dismiss removed ${item.name}`);
-            dismiss.textContent = '×';
-            actions.append(label, restore, dismiss);
+            const permanentlyRemove = document.createElement('button');
+            permanentlyRemove.type = 'button';
+            permanentlyRemove.className = 'permanently-remove';
+            permanentlyRemove.dataset.action = 'permanently-remove';
+            permanentlyRemove.dataset.index = index;
+            permanentlyRemove.setAttribute('aria-label', `Permanently remove ${item.name}`);
+            permanentlyRemove.textContent = 'Permanently remove';
+            actions.append(label, restore, permanentlyRemove);
 
             row.append(details, actions);
             removedItemsContainer.append(row);
@@ -228,7 +228,7 @@
             saveCart();
             saveRemovedItems();
             message.textContent = `${restoredItem.name} restored to cart.`;
-        } else if (button.dataset.action === 'dismiss') {
+        } else if (button.dataset.action === 'permanently-remove') {
             removedItems.splice(index, 1);
             saveRemovedItems();
         } else {

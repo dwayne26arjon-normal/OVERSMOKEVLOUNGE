@@ -8,7 +8,6 @@ use App\Http\Controllers\User\PasswordResetController;
 use App\Models\Product;
 use App\Support\DeliveryAddress;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -183,8 +182,6 @@ Route::middleware(['auth:web', 'customer'])->group(function () {
             'city' => ['required_without:address', 'nullable', 'string', 'max:80'],
             'province' => ['required_without:address', 'nullable', 'string', 'max:80'],
             'postal_code' => ['required_without:address', 'nullable', 'string', 'regex:/^[0-9]{4}$/'],
-            'current_password' => ['required_with:password', 'current_password'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
         $user->name = $data['name'];
@@ -204,9 +201,6 @@ Route::middleware(['auth:web', 'customer'])->group(function () {
             $user->city = null;
             $user->province = null;
             $user->postal_code = null;
-        }
-        if (! empty($data['password'])) {
-            $user->password = Hash::make($data['password']);
         }
         $user->save();
 

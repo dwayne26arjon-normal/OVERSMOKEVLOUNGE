@@ -47,9 +47,11 @@
                 <div class="group">
                     <h4>Brand</h4>
                     <div class="brand-search"><input type="text" id="brandSearch" placeholder="Search Brand.."></div>
-                    @foreach ($brands as $brand)
-                        <label class="check brand-item{{ $loop->index >= 5 ? ' extra-brand' : '' }}"><input type="checkbox" class="f-brand" value="{{ $brand }}"> {{ $brand }}</label>
-                    @endforeach
+                    <div class="brand-options" id="brandOptions">
+                        @foreach ($brands as $brand)
+                            <label class="check brand-item{{ $loop->index >= 5 ? ' extra-brand' : '' }}"><input type="checkbox" class="f-brand" value="{{ $brand }}"> {{ $brand }}</label>
+                        @endforeach
+                    </div>
                     @if ($brands->count() > 5)
                         <button class="show-more" id="showMore" type="button" aria-expanded="false">Show More ⌄</button>
                     @else

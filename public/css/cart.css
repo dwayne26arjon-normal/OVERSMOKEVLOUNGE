@@ -80,10 +80,12 @@ h1 { margin: 14px 0 18px; font-size: clamp(26px, 4vw, 36px); }
 .removed-details span { margin-top: 3px; color: var(--muted); font-size: 10px; }
 .removed-actions { display: flex; align-items: center; gap: 12px; }
 .removed-label { color: var(--muted); font-size: 11px; }
-.restore-item, .dismiss-removed { border: 0; background: transparent; font-size: 11px; }
+.restore-item, .permanently-remove { border: 0; font-size: 11px; }
 .restore-item { color: #b6a5ff; }
-.dismiss-removed { color: var(--muted); font-size: 16px; }
-.restore-item:hover, .dismiss-removed:hover { color: var(--text); }
+.permanently-remove { padding: 7px 10px; border-radius: 6px; background: #dc2626; color: #fff; font-weight: 600; white-space: nowrap; }
+.restore-item:hover { color: var(--text); }
+.permanently-remove:hover { background: #b91c1c; }
+.permanently-remove:focus-visible { outline: 2px solid #fca5a5; outline-offset: 2px; }
 
 @media (max-width: 900px) {
     .page { width: min(720px, calc(100% - 32px)); margin-top: 24px; }

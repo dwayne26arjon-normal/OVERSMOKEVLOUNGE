@@ -298,18 +298,26 @@ class ProfileTest extends TestCase
             ->assertJsonValidationErrors('postal_code');
     }
 
-    public function test_password_change_requires_the_current_password(): void
+    public function test_profile_edit_does_not_allow_password_changes(): void
     {
         $user = User::factory()->create();
+        $originalPasswordHash = $user->password;
 
-        $response = $this->actingAs($user)->from(route('profile.edit'))->put(route('profile.update'), [
+        $this->actingAs($user)->get(route('profile.edit'))
+            ->assertOk()
+            ->assertDontSee('name="current_password"')
+            ->assertDontSee('name="password"')
+            ->assertDontSee('name="password_confirmation"');
+
+        $this->actingAs($user)->put(route('profile.update'), [
             'name' => $user->name,
             'email' => $user->email,
+            'address' => '123 Example Street, Quezon City',
+            'current_password' => 'current-password',
             'password' => 'new-password-123',
             'password_confirmation' => 'new-password-123',
-        ]);
+        ])->assertRedirect(route('profile.edit'));
 
-        $response->assertRedirect(route('profile.edit'));
-        $response->assertSessionHasErrors('current_password');
+        $this->assertSame($originalPasswordHash, $user->fresh()->password);
     }
 }

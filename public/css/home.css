@@ -134,6 +134,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 @keyframes shimmer { to { background-position: 300% 0; } }
 .banner p { font-size: 18px; max-width: 340px; margin: 6px 0 20px; }
 .banner .shop { align-self: flex-start; position: relative; overflow: hidden; background: var(--primary); padding: 12px 28px; border-radius: 10px; font-size: 18px; font-weight: 500; transition: transform .2s; animation: pulseGlow 2.4s ease-in-out infinite; }
+.banner .shop-mobile { display: none; }
 .banner .shop:hover { transform: translateY(-3px) scale(1.04); }
 .banner .shop::after { content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%; background: linear-gradient(120deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-20deg); }
 .banner .shop:hover::after { left: 130%; transition: left .6s ease; }
@@ -289,7 +290,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
     .user-greeting { display: none; }
     .topbar { height: auto; min-height: 64px; flex-wrap: wrap; gap: 10px 14px; padding: 12px 16px; }
     .nav { order: 1; gap: 16px; font-size: 12px; }
-    .top-actions { order: 2; gap: 16px; }
+    .top-actions { order: 2; gap: 8px; }
     .search { order: 3; flex: 1 0 100%; }
     .search input { height: 38px; }
     .sidebar { padding: 12px 16px; }
@@ -301,6 +302,8 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
     .banner h2 { font-size: clamp(34px, 9vw, 48px); }
     .banner p { max-width: 280px; margin: 2px 0 8px; font-size: 12px; }
     .banner .shop { padding: 7px 14px; font-size: 12px; }
+    .banner .shop-copy { display: none; }
+    .banner .shop-mobile { position: absolute; top: 8px; right: 8px; z-index: 5; display: inline-flex; align-items: center; padding: 7px 12px; font-size: 12px; }
     .banner-featured { width: 100%; max-width: none; min-height: 0; flex: 0 0 auto; }
     .featured-carousel { padding: 0; }
     .featured-carousel.has-controls { padding-bottom: 32px; }

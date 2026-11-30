@@ -233,11 +233,13 @@
     $('listBtn').addEventListener('click', () => { grid.classList.add('list'); $('listBtn').classList.add('active'); $('gridBtn').classList.remove('active'); });
 
     /* ---------- Shop Now: scroll to the product catalog ---------- */
-    document.querySelector('.banner .shop').addEventListener('click', e => {
-        e.preventDefault();
-        window.scrollTo({
-            top: content.getBoundingClientRect().top + window.scrollY,
-            behavior: 'smooth'
+    document.querySelectorAll('.banner .shop').forEach(shop => {
+        shop.addEventListener('click', e => {
+            e.preventDefault();
+            window.scrollTo({
+                top: content.getBoundingClientRect().top + window.scrollY,
+                behavior: 'smooth'
+            });
         });
     });
 

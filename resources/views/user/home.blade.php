@@ -97,7 +97,7 @@
                 <small>New Arrivals</small>
                 <h2>Featured</h2>
                 <p>Discover Sorted and Quality Products.</p>
-                <a href="#products" class="shop">Shop Now →</a>
+                <a href="#products" class="shop{{ $featuredProducts->isNotEmpty() ? ' shop-copy' : '' }}">Shop Now →</a>
             </div>
             @if ($featuredProducts->isNotEmpty())
                 <div class="banner-featured" aria-label="Featured products">
@@ -115,6 +115,7 @@
                                 </article>
                             @endforeach
                         </div>
+                        <a href="#products" class="shop shop-mobile">Shop Now →</a>
                         @if ($featuredProducts->count() > 1)
                             <div class="featured-carousel-controls" aria-label="Featured product navigation">
                                 <button class="featured-carousel-arrow" type="button" data-featured-previous aria-label="Previous featured product">

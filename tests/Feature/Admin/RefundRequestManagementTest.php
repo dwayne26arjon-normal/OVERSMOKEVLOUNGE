@@ -263,6 +263,8 @@ class RefundRequestManagementTest extends TestCase
             ->assertSee('alt="Customer e-wallet payment QR code"', false)
             ->assertSee(route('admin.refund-evidence.preview', $paymentQr), false)
             ->assertSee(route('admin.refund-evidence.download', $paymentQr), false)
+            ->assertSee('download>Download file</a>', false)
+            ->assertSee('download>Download QR code</a>', false)
             ->assertDontSee('damaged-bottle.png');
 
         $this->actingAs($admin, 'admin')
@@ -271,6 +273,12 @@ class RefundRequestManagementTest extends TestCase
             ->assertHeader('Content-Type', 'image/png')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Cache-Control', 'no-store, private');
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.refund-evidence.download', $evidence))
+            ->assertOk()
+            ->assertDownload('refund-evidence-'.$evidence->id.'.png')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
     public function test_only_admins_and_staff_can_review_refund_requests(): void

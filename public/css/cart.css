@@ -80,10 +80,11 @@ h1 { margin: 14px 0 18px; font-size: clamp(26px, 4vw, 36px); }
 .removed-details span { margin-top: 3px; color: var(--muted); font-size: 10px; }
 .removed-actions { display: flex; align-items: center; gap: 12px; }
 .removed-label { color: var(--muted); font-size: 11px; }
-.restore-item, .permanently-remove { border: 0; font-size: 11px; }
-.restore-item { color: #b6a5ff; }
-.permanently-remove { padding: 7px 10px; border-radius: 6px; background: #dc2626; color: #fff; font-weight: 600; white-space: nowrap; }
-.restore-item:hover { color: var(--text); }
+.restore-item, .permanently-remove { border: 0; font-size: 10px; line-height: 1.2; }
+.restore-item { padding: 4px 7px; border-radius: 6px; color: #b6a5ff; background: transparent; }
+.permanently-remove { padding: 5px 8px; border-radius: 6px; background: #dc2626; color: #fff; font-weight: 600; white-space: nowrap; }
+.restore-item:hover { color: var(--text); background: rgba(124,92,240,.12); }
+.restore-item:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
 .permanently-remove:hover { background: #b91c1c; }
 .permanently-remove:focus-visible { outline: 2px solid #fca5a5; outline-offset: 2px; }
 

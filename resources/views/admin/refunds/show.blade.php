@@ -80,7 +80,7 @@
                             @else
                                 <figcaption>Preview unavailable · {{ number_format($evidence->size / 1048576, 1) }} MB</figcaption>
                             @endif
-                            <a href="{{ route('admin.refund-evidence.download', $evidence) }}">Download file</a>
+                            <a href="{{ route('admin.refund-evidence.download', $evidence) }}" download>Download file</a>
                         </figure>
                     @endforeach
                 </div>
@@ -91,7 +91,7 @@
                 <figure class="refund-evidence-card refund-payment-qr-card">
                     <img src="{{ route('admin.refund-evidence.preview', $paymentQr) }}" alt="Customer e-wallet payment QR code" loading="lazy">
                     <figcaption>{{ number_format($paymentQr->size / 1048576, 1) }} MB</figcaption>
-                    <a href="{{ route('admin.refund-evidence.download', $paymentQr) }}">Download QR code</a>
+                    <a href="{{ route('admin.refund-evidence.download', $paymentQr) }}" download>Download QR code</a>
                 </figure>
             @else
                 <p class="refund-muted">The customer did not provide an e-wallet QR code.</p>

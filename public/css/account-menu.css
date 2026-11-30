@@ -26,6 +26,55 @@
     color: #c4b5fd;
 }
 
+.site-topbar {
+    gap: 24px;
+}
+
+.site-topbar .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 999px;
+    background: rgba(255,255,255,.025);
+}
+
+.site-topbar .site-nav a {
+    display: inline-flex;
+    min-height: 28px;
+    align-items: center;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: #aaa7b5;
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+    transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+
+.site-topbar .site-nav a::after {
+    display: none;
+}
+
+.site-topbar .site-nav a:hover,
+.site-topbar .site-nav a:focus-visible {
+    color: #eee9ff;
+    background: rgba(124,92,240,.12);
+}
+
+.site-topbar .site-nav a.active {
+    border-color: rgba(124,92,240,.35);
+    color: #e4dbff;
+    background: rgba(124,92,240,.2);
+}
+
+.site-topbar .site-nav a:focus-visible {
+    outline: 2px solid #a78bfa;
+    outline-offset: 2px;
+}
+
 .account-actions {
     position: relative;
     display: flex;
@@ -957,7 +1006,7 @@
     }
 
     .user-notification-menu {
-        width: min(280px, calc(100vw - 24px));
+        width: min(250px, calc(100vw - 24px));
         max-height: min(42vh, 320px);
         display: flex;
         flex-direction: column;
@@ -994,9 +1043,15 @@
     .site-topbar .site-nav {
         order: 0;
         flex: 0 0 auto;
-        gap: 10px;
-        font-size: 11px;
+        gap: 2px;
+        padding: 2px;
         white-space: nowrap;
+    }
+
+    .site-topbar .site-nav a {
+        min-height: 26px;
+        padding: 0 7px;
+        font-size: 10px;
     }
 
     .site-topbar > .topbar-actions,
@@ -1037,8 +1092,7 @@
     }
 
     .site-topbar .site-nav {
-        gap: 8px;
-        font-size: 10px;
+        gap: 2px;
     }
 
     .site-topbar .topbar-actions {

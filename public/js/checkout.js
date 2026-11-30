@@ -3,6 +3,8 @@
     const orderItemsContainer = document.getElementById('orderItems');
     const emptyState = document.getElementById('emptyState');
     const confirmButton = document.getElementById('confirmPurchase');
+    const purchaseConfirmDialog = document.getElementById('purchaseConfirmDialog');
+    const confirmOrderButton = document.getElementById('confirmOrderButton');
     const form = document.getElementById('checkoutForm');
     const addressPreview = document.getElementById('addressPreview');
     const message = document.getElementById('checkoutMessage');
@@ -63,7 +65,9 @@
             orderItemsContainer.append(row);
         });
 
-        document.getElementById('orderTotal').textContent = formatter.format(total);
+        const formattedTotal = formatter.format(total);
+        document.getElementById('orderTotal').textContent = formattedTotal;
+        document.getElementById('confirmationTotal').textContent = formattedTotal;
         emptyState.hidden = items.length > 0;
         confirmButton.disabled = items.length === 0;
     }
@@ -153,7 +157,7 @@
         }
     });
 
-    confirmButton.addEventListener('click', async () => {
+    confirmButton.addEventListener('click', () => {
         if (!items.length) return;
         if (!form.hidden) {
             form.requestSubmit();
@@ -166,6 +170,19 @@
             return;
         }
 
+        if (!purchaseConfirmDialog.open) purchaseConfirmDialog.showModal();
+    });
+
+    document.getElementById('cancelPurchase').addEventListener('click', () => {
+        purchaseConfirmDialog.close();
+    });
+
+    confirmOrderButton.addEventListener('click', () => {
+        purchaseConfirmDialog.close();
+        placeOrder();
+    });
+
+    async function placeOrder() {
         const cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
         confirmButton.disabled = true;
         message.textContent = 'Placing your order…';
@@ -236,7 +253,7 @@
         window.setTimeout(() => {
             window.location.href = '/orders';
         }, 2400);
-    });
+    }
 
     showSavedDetails();
     updateAddressPreview();

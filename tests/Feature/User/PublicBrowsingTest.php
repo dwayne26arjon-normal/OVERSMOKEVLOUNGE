@@ -40,6 +40,19 @@ class PublicBrowsingTest extends TestCase
             ->assertSee('/go/register');
     }
 
+    public function test_checkout_page_has_an_explicit_purchase_confirmation(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('checkout'))
+            ->assertOk()
+            ->assertSee('<dialog class="purchase-confirm-dialog" id="purchaseConfirmDialog"', false)
+            ->assertSee('Place this order?')
+            ->assertSee('id="cancelPurchase"', false)
+            ->assertSee('id="confirmOrderButton"', false);
+    }
+
     public function test_featured_products_appear_first_and_are_marked_on_home(): void
     {
         Product::create([

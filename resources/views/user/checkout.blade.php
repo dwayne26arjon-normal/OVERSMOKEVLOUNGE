@@ -106,6 +106,17 @@
             <button class="confirm-button" id="confirmPurchase" type="button" disabled>Confirm Purchase</button>
         </div>
     </main>
+    <dialog class="purchase-confirm-dialog" id="purchaseConfirmDialog" aria-labelledby="purchaseConfirmTitle" aria-describedby="purchaseConfirmMessage">
+        <div class="purchase-confirm-icon" aria-hidden="true">?</div>
+        <p class="purchase-confirm-eyebrow">ORDER REVIEW</p>
+        <h2 id="purchaseConfirmTitle">Place this order?</h2>
+        <p id="purchaseConfirmMessage">This will create an order in your account. Payment is cash on delivery; no online payment will be processed.</p>
+        <p class="purchase-confirm-total"><span>Total</span><strong>₱ <span id="confirmationTotal">0</span></strong></p>
+        <div class="purchase-confirm-actions">
+            <button type="button" class="purchase-confirm-cancel" id="cancelPurchase">Cancel</button>
+            <button type="button" class="purchase-confirm-proceed" id="confirmOrderButton">Confirm Purchase</button>
+        </div>
+    </dialog>
     <section class="success-splash" id="successSplash" role="status" aria-live="polite" hidden>
         <div class="success-card">
             <div class="success-check" aria-hidden="true">✓</div>

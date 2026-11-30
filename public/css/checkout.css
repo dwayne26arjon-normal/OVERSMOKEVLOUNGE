@@ -77,6 +77,20 @@ h1 { margin: 12px 0 18px; font-size: clamp(26px, 4vw, 36px); }
 .page-actions .confirm-button { background: var(--primary); }
 .page-actions .confirm-button:disabled { cursor: not-allowed; opacity: .45; }
 .page-actions a:hover { background: rgba(124,92,240,.15); }
+.purchase-confirm-dialog { position: fixed; inset: 0; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; margin: auto; padding: 26px; border: 1px solid rgba(124,92,240,.55); border-radius: 16px; color: var(--text); background: #11111b; text-align: center; box-shadow: 0 24px 90px rgba(0,0,0,.55), 0 0 38px rgba(124,92,240,.15); }
+.purchase-confirm-dialog::backdrop { background: rgba(5,5,12,.78); backdrop-filter: blur(7px); }
+.purchase-confirm-icon { display: grid; width: 48px; height: 48px; margin: 0 auto 14px; place-items: center; border: 1px solid rgba(124,92,240,.65); border-radius: 50%; color: #c4b5fd; background: rgba(124,92,240,.16); font-size: 23px; font-weight: 600; }
+.purchase-confirm-eyebrow { margin: 0 0 6px; color: #b6a5ff; font-size: 10px; font-weight: 600; letter-spacing: 1.8px; }
+.purchase-confirm-dialog h2 { margin: 0; font-size: 21px; }
+.purchase-confirm-dialog #purchaseConfirmMessage { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.purchase-confirm-total { display: flex; justify-content: space-between; gap: 16px; margin: 18px 0 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 13px; }
+.purchase-confirm-total > span { color: var(--muted); }
+.purchase-confirm-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+.purchase-confirm-actions button { min-width: 0; min-height: 42px; padding: 0 12px; border: 1px solid var(--primary); border-radius: 999px; font-size: 11px; }
+.purchase-confirm-cancel { background: transparent; }
+.purchase-confirm-cancel:hover { background: rgba(124,92,240,.14); }
+.purchase-confirm-proceed { background: var(--primary); }
+.purchase-confirm-proceed:hover { background: #6542e5; }
 .success-splash { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgba(7, 7, 14, .88); backdrop-filter: blur(12px); animation: splash-in .35s ease both; }
 .success-splash[hidden] { display: none; }
 .success-card { width: min(460px, 100%); padding: 38px 30px; border: 1px solid rgba(124,92,240,.55); border-radius: 18px; background: #11111b; text-align: center; box-shadow: 0 24px 90px rgba(0,0,0,.5), 0 0 40px rgba(124,92,240,.16); animation: card-in .45s cubic-bezier(.2,.8,.2,1) both; }
@@ -108,6 +122,7 @@ h1 { margin: 12px 0 18px; font-size: clamp(26px, 4vw, 36px); }
     .item-total { grid-column: 2; grid-row: 1 / span 2; }
     .page-actions a, .page-actions button { min-width: 0; flex: 1; padding: 0 12px; }
     .success-card { padding: 30px 20px; }
+    .purchase-confirm-dialog { padding: 24px 18px; }
 }
 
 @media (max-width: 380px) {
@@ -121,6 +136,8 @@ h1 { margin: 12px 0 18px; font-size: clamp(26px, 4vw, 36px); }
     .account-email, .address-preview { overflow-wrap: anywhere; }
     .page-actions { gap: 8px; }
     .page-actions a, .page-actions button { font-size: 10px; }
+    .purchase-confirm-actions { grid-template-columns: 1fr; }
+    .purchase-confirm-actions button { width: 100%; }
     .order-item { grid-template-columns: 1fr; }
     .item-total { grid-column: 1; grid-row: auto; text-align: left; }
 }

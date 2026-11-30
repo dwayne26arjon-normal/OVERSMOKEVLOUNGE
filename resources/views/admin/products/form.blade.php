@@ -289,7 +289,7 @@
         .form-actions .primary-button, .form-actions .secondary-button { width: 100%; min-height: 35px; }
         .delete-button { min-height: 32px; border: 0; background: transparent; color: #e77b88; font: inherit; font-size: 9px; cursor: pointer; }
         .delete-button:hover { color: #ff9aa7; }
-        .delete-confirm-dialog { width: min(390px, calc(100vw - 32px)); padding: 24px; border: 1px solid #393044; border-radius: 12px; background: #17141f; color: #f4f1ff; box-shadow: 0 22px 70px rgba(0,0,0,.55); }
+        .delete-confirm-dialog { box-sizing: border-box; width: min(390px, calc(100vw - 32px)); margin: auto; padding: 24px; border: 1px solid #393044; border-radius: 12px; background: #17141f; color: #f4f1ff; box-shadow: 0 22px 70px rgba(0,0,0,.55); }
         .delete-confirm-dialog::backdrop { background: rgba(5,4,8,.72); backdrop-filter: blur(3px); }
         .save-confirm-dialog .delete-dialog-icon { border-color: rgba(165,130,255,.3); background: rgba(112,69,235,.12); color: #c4b1ff; }
         .delete-dialog-icon { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(255,120,136,.3); border-radius: 50%; background: rgba(151,34,52,.15); color: #ff7888; font-size: 20px; font-weight: 700; }
@@ -301,7 +301,10 @@
         .delete-confirm-button:hover { background: #a83246; }
         .action-confirm-button { min-height: 32px; padding: 0 12px; border: 1px solid #7045eb; border-radius: 6px; background: #6034d8; color: #fff; font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
         .action-confirm-button:hover { background: #7045eb; }
-        @media (max-width: 780px) { .product-form { grid-template-columns: 1fr; } }
+        @media (max-width: 780px) {
+            .product-form { grid-template-columns: 1fr; }
+            .delete-confirm-dialog { position: fixed; inset: 0; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; }
+        }
         @media (max-width: 460px) {
             .form-two { grid-template-columns: 1fr; gap: 0; }
             .form-field input, .form-field textarea, .form-field select { min-height: 44px; font-size: 14px; }

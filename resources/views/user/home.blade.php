@@ -95,7 +95,12 @@
         <section class="banner" style="background-image: linear-gradient(90deg, rgba(5,5,16,.88) 0%, rgba(12,8,35,.48) 46%, rgba(20,12,53,.28) 100%), url('{{ asset('images/smoke-bg.png') }}');">
             <div class="banner-copy">
                 <small>New Arrivals</small>
-                <h2>Featured</h2>
+                <div class="banner-heading-row">
+                    <h2>Featured</h2>
+                    @if ($featuredProducts->isNotEmpty())
+                        <a href="#products" class="shop shop-mobile">Shop Now →</a>
+                    @endif
+                </div>
                 <p>Discover Sorted and Quality Products.</p>
                 <a href="#products" class="shop{{ $featuredProducts->isNotEmpty() ? ' shop-copy' : '' }}">Shop Now →</a>
             </div>
@@ -115,7 +120,6 @@
                                 </article>
                             @endforeach
                         </div>
-                        <a href="#products" class="shop shop-mobile">Shop Now →</a>
                         @if ($featuredProducts->count() > 1)
                             <div class="featured-carousel-controls" aria-label="Featured product navigation">
                                 <button class="featured-carousel-arrow" type="button" data-featured-previous aria-label="Previous featured product">

@@ -950,9 +950,10 @@
 
     .user-notification-toast {
         top: 112px;
-        right: auto;
-        left: 50%;
-        transform: translateX(-50%);
+        right: 12px;
+        left: auto;
+        width: min(280px, calc(100vw - 24px));
+        transform: none;
     }
 
     .user-notification-menu {
@@ -972,18 +973,30 @@
 
 @media (max-width: 600px) {
     .site-topbar {
-        height: auto;
+        height: 64px;
         min-height: 64px;
-        flex-wrap: wrap;
-        gap: 8px 12px;
-        padding: 10px 16px;
+        flex-wrap: nowrap;
+        gap: 8px;
+        padding: 0 12px;
+    }
+
+    .site-topbar .logo {
+        flex: 0 0 auto;
+        gap: 6px;
+        font-size: 13px;
+    }
+
+    .site-topbar .logo img {
+        width: 32px;
+        height: 32px;
     }
 
     .site-topbar .site-nav {
-        order: 1;
-        flex: 1 0 100%;
-        gap: 16px;
-        font-size: 12px;
+        order: 0;
+        flex: 0 0 auto;
+        gap: 10px;
+        font-size: 11px;
+        white-space: nowrap;
     }
 
     .site-topbar > .topbar-actions,
@@ -993,7 +1006,7 @@
     }
 
     .site-topbar .topbar-actions {
-        gap: 8px;
+        gap: 6px;
     }
 
     .site-topbar .account-actions {
@@ -1009,17 +1022,41 @@
 
 @media (max-width: 380px) {
     .site-topbar {
-        gap: 8px 10px;
-        padding: 8px 12px;
+        gap: 6px;
+        padding: 0 10px;
+    }
+
+    .site-topbar .logo {
+        gap: 4px;
+        font-size: 11px;
+    }
+
+    .site-topbar .logo img {
+        width: 27px;
+        height: 27px;
     }
 
     .site-topbar .site-nav {
-        gap: 12px;
-        font-size: 11px;
+        gap: 8px;
+        font-size: 10px;
+    }
+
+    .site-topbar .topbar-actions {
+        gap: 4px;
+    }
+
+    .site-topbar .account-actions {
+        gap: 4px;
     }
 
     .site-topbar .guest-auth-link {
         padding: 0 8px;
+    }
+}
+
+@media (max-width: 340px) {
+    .site-topbar .logo span {
+        display: none;
     }
 }
 

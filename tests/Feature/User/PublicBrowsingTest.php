@@ -83,6 +83,8 @@ class PublicBrowsingTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder(['Featured Product', 'Second Featured Product', 'Regular Product'])
             ->assertSee('class="banner-featured" aria-label="Featured products"', false)
+            ->assertSee('class="banner-heading-row"', false)
+            ->assertSee('class="shop shop-mobile">Shop Now', false)
             ->assertSee('data-featured-next', false)
             ->assertSee('data-featured-dot="1"', false)
             ->assertSee('data-featured-dots-window', false)

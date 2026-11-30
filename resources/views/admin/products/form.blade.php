@@ -34,7 +34,7 @@
                 </div>
                 <label class="image-drop" for="image">
                     @if ($product->image_path)
-                        <img id="image-preview" src="{{ asset('storage/' . $product->image_path) }}" alt="Current product image">
+                        <img id="image-preview" src="{{ app(\App\Services\ImageStorage::class)->url($product->image_path) }}" alt="Current product image">
                     @else
                         <img id="image-preview" alt="Product image preview" hidden>
                         <span class="image-placeholder" id="image-placeholder"><span class="upload-icon">+</span><strong>Choose a product image</strong><span>Click to browse your files</span></span>
@@ -53,7 +53,7 @@
                 </div>
                 <label class="image-drop" for="featured_image">
                     @if ($product->featured_image_path)
-                        <img id="featured-image-preview" src="{{ asset('storage/' . $product->featured_image_path) }}" alt="Current featured promotional image">
+                        <img id="featured-image-preview" src="{{ app(\App\Services\ImageStorage::class)->url($product->featured_image_path) }}" alt="Current featured promotional image">
                     @else
                         <img id="featured-image-preview" alt="Featured promotional image preview" hidden>
                         <span class="image-placeholder" id="featured-image-placeholder"><span class="upload-icon">+</span><strong>Choose promotional artwork</strong><span>Use wide 3:1 artwork for the best fit</span></span>
@@ -148,7 +148,7 @@
                                         <span class="variant-image-label">Option image</span>
                                         <span class="variant-image-preview">
                                             @if (! empty($variant['image_path']))
-                                                <img src="{{ asset('storage/' . $variant['image_path']) }}" alt="Current option image">
+                                                <img src="{{ app(\App\Services\ImageStorage::class)->url($variant['image_path']) }}" alt="Current option image">
                                             @else
                                                 <span aria-hidden="true">+</span>
                                             @endif

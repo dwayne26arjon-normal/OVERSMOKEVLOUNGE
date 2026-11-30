@@ -209,7 +209,7 @@
                         <a class="dashboard-product" href="{{ route('admin.products.edit', $product) }}">
                             <span class="dashboard-product-image">
                                 @if ($product->image_path)
-                                    <img src="{{ asset('storage/' . $product->image_path) }}" alt="">
+                                    <img src="{{ app(\App\Services\ImageStorage::class)->url($product->image_path) }}" alt="">
                                 @else
                                     {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($product->name, 0, 1)) }}
                                 @endif

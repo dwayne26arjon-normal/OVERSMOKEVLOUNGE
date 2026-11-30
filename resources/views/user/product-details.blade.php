@@ -46,12 +46,12 @@
                  data-price="{{ $product->price }}"
                  data-stock="{{ $product->stock }}"
                  data-option-label="{{ $product->optionLabel() ?? '' }}"
-                 data-options="{{ $product->variants->map(fn ($variant) => ['name' => $variant->name, 'stock' => $variant->stock, 'image' => $variant->image_path ? asset('storage/' . $variant->image_path) : null])->values()->toJson() }}"
+                 data-options="{{ $product->variants->map(fn ($variant) => ['name' => $variant->name, 'stock' => $variant->stock, 'image' => app(\App\Services\ImageStorage::class)->url($variant->image_path)])->values()->toJson() }}"
                  data-authenticated="{{ auth('web')->check() ? 'true' : 'false' }}"
-                 data-image="{{ $product->image_path ? asset('storage/' . $product->image_path) : '' }}">
+                 data-image="{{ app(\App\Services\ImageStorage::class)->url($product->image_path) ?? '' }}">
             <div class="product-visual" id="productImagePreview">
                 @if ($previewImagePath)
-                    <img src="{{ asset('storage/' . $previewImagePath) }}" alt="{{ $product->name }}">
+                    <img src="{{ app(\App\Services\ImageStorage::class)->url($previewImagePath) }}" alt="{{ $product->name }}">
                     <span class="image-preview-hint">Move your cursor to preview</span>
                 @else
                     <div class="device-placeholder" aria-hidden="true"></div>
@@ -79,9 +79,9 @@
                         @endif
                         <div class="color-options">
                             @foreach ($product->variants as $variant)
-                                <button type="button" class="color-option{{ $variant->stock <= 0 ? ' is-out-of-stock' : '' }}{{ $availableVariant?->id === $variant->id ? ' selected' : '' }}" data-option="{{ $variant->name }}" data-stock="{{ $variant->stock }}" data-image="{{ $variant->image_path ? asset('storage/' . $variant->image_path) : '' }}" aria-pressed="{{ $availableVariant?->id === $variant->id ? 'true' : 'false' }}">
+                                <button type="button" class="color-option{{ $variant->stock <= 0 ? ' is-out-of-stock' : '' }}{{ $availableVariant?->id === $variant->id ? ' selected' : '' }}" data-option="{{ $variant->name }}" data-stock="{{ $variant->stock }}" data-image="{{ app(\App\Services\ImageStorage::class)->url($variant->image_path) ?? '' }}" aria-pressed="{{ $availableVariant?->id === $variant->id ? 'true' : 'false' }}">
                                     @if ($variant->image_path)
-                                        <img class="color-option-image" src="{{ asset('storage/' . $variant->image_path) }}" alt="">
+                                        <img class="color-option-image" src="{{ app(\App\Services\ImageStorage::class)->url($variant->image_path) }}" alt="">
                                     @endif
                                     <span>{{ $variant->name }}{{ $variant->stock <= 0 ? ' (Out of stock)' : '' }}</span>
                                 </button>

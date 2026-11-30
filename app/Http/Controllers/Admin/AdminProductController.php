@@ -7,16 +7,20 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\ImageStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class AdminProductController extends Controller
 {
+    public function __construct(private ImageStorage $imageStorage)
+    {
+    }
+
     public function dashboard(Request $request): View
     {
         $today = now()->startOfDay();
@@ -289,17 +293,17 @@ class AdminProductController extends Controller
         $variants = $variantLabel ? $variants : [];
 
         if ($image) {
-            $data['image_path'] = $image->store('products', 'public');
+            $data['image_path'] = $this->imageStorage->store($image, 'products');
         }
         if ($featuredImage) {
-            $data['featured_image_path'] = $featuredImage->store('products/featured', 'public');
+            $data['featured_image_path'] = $this->imageStorage->store($featuredImage, 'products/featured');
         }
         if ($variantLabel && $variants) {
             $data['stock'] = array_sum(array_column($variants, 'stock'));
             $variants = array_map(function (array $variant): array {
                 $image = $variant['image'];
                 unset($variant['image']);
-                $variant['image_path'] = $image ? $image->store('products/variants', 'public') : null;
+                $variant['image_path'] = $image ? $this->imageStorage->store($image, 'products/variants') : null;
 
                 return $variant;
             }, $variants);
@@ -377,11 +381,11 @@ class AdminProductController extends Controller
 
         if ($image) {
             $oldImage = $product->image_path;
-            $data['image_path'] = $image->store('products', 'public');
+            $data['image_path'] = $this->imageStorage->store($image, 'products');
         }
         if ($featuredImage) {
             $oldFeaturedImage = $product->featured_image_path;
-            $data['featured_image_path'] = $featuredImage->store('products/featured', 'public');
+            $data['featured_image_path'] = $this->imageStorage->store($featuredImage, 'products/featured');
         }
         if ($variantLabel && $variants) {
             $data['stock'] = array_sum(array_column($variants, 'stock'));
@@ -390,7 +394,7 @@ class AdminProductController extends Controller
                 $currentVariant = $existingVariants->get($variant['name']);
                 unset($variant['image']);
                 $variant['image_path'] = $image
-                    ? $image->store('products/variants', 'public')
+                    ? $this->imageStorage->store($image, 'products/variants')
                     : $currentVariant?->image_path;
 
                 return $variant;
@@ -422,7 +426,7 @@ class AdminProductController extends Controller
 
         foreach (array_merge([$oldImage, $oldFeaturedImage], $oldVariantImages) as $oldPath) {
             if ($oldPath) {
-                Storage::disk('public')->delete($oldPath);
+                $this->imageStorage->delete($oldPath);
             }
         }
 
@@ -434,7 +438,7 @@ class AdminProductController extends Controller
         $variantImages = $product->variants()->whereNotNull('image_path')->pluck('image_path')->all();
         foreach (array_merge([$product->image_path, $product->featured_image_path], $variantImages) as $imagePath) {
             if ($imagePath) {
-                Storage::disk('public')->delete($imagePath);
+                $this->imageStorage->delete($imagePath);
             }
         }
 

@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Mail\OrderInvoiceMail;
 use App\Models\Order;
-use App\Models\Product;
-use App\Models\ProductVariant;
 use App\Models\RefundRequest;
 use App\Notifications\NewOrderReceived;
 use App\Notifications\OrderStatusUpdated;
@@ -120,7 +118,11 @@ class AdminOrderController extends Controller
     {
         return view('admin.orders.show', [
             'order' => $order->load('items'),
-            'statuses' => ['processing', 'shipped', 'completed', 'cancelled'],
+            'nextStatuses' => match ($order->status) {
+                'processing' => ['shipped', 'cancelled'],
+                'shipped' => ['completed'],
+                default => [],
+            },
         ]);
     }
 
@@ -133,53 +135,23 @@ class AdminOrderController extends Controller
         $statusChanged = DB::transaction(function () use ($order, $data) {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
             $previousStatus = $lockedOrder->status;
-            $items = $lockedOrder->items;
-            $quantities = $items->whereNotNull('product_id')
-                ->groupBy('product_id')
-                ->map(fn ($productItems) => $productItems->sum('quantity'));
+            if ($data['status'] === $previousStatus) {
+                return false;
+            }
 
-            if ($lockedOrder->status !== 'cancelled' && $data['status'] === 'cancelled') {
+            $allowedStatuses = match ($lockedOrder->status) {
+                'processing' => ['shipped', 'cancelled'],
+                'shipped' => ['completed'],
+                default => [],
+            };
+            if (! in_array($data['status'], $allowedStatuses, true)) {
+                throw ValidationException::withMessages([
+                    'status' => ['Order status can only move forward. Completed or cancelled orders cannot be changed.'],
+                ]);
+            }
+
+            if ($data['status'] === 'cancelled') {
                 OrderInventory::restoreForCancellation($lockedOrder);
-            } elseif ($lockedOrder->status === 'cancelled' && $data['status'] !== 'cancelled') {
-                $products = Product::query()
-                    ->whereIn('id', $quantities->keys())
-                    ->lockForUpdate()
-                    ->get()
-                    ->keyBy('id');
-
-                foreach ($quantities as $productId => $quantity) {
-                    $product = $products->get($productId);
-                    if (! $product || ! $product->is_active || $product->stock < $quantity) {
-                        throw ValidationException::withMessages([
-                            'status' => ['A product in this order does not have enough active stock to reopen it.'],
-                        ]);
-                    }
-
-                    $productVariants = $product->variants()->lockForUpdate()->get();
-                    if ($productVariants->isNotEmpty()) {
-                        $variantItems = $items->where('product_id', $productId)->whereNotNull('color')->groupBy('color');
-                        foreach ($variantItems as $variantName => $variantOrderItems) {
-                            $variant = $productVariants->firstWhere('name', $variantName);
-                            $variantQuantity = $variantOrderItems->sum('quantity');
-                            if (! $variant || $variant->stock < $variantQuantity) {
-                                throw ValidationException::withMessages([
-                                    'status' => ["The {$variantName} option for {$product->name} does not have enough stock to reopen this order."],
-                                ]);
-                            }
-                        }
-                    }
-                }
-
-                foreach ($quantities as $productId => $quantity) {
-                    $products->get($productId)->decrement('stock', $quantity);
-                }
-                foreach ($items->whereNotNull('product_id')->whereNotNull('color')->groupBy(fn ($item) => $item->product_id . '|' . $item->color) as $variantItems) {
-                    $item = $variantItems->first();
-                    ProductVariant::query()
-                        ->where('product_id', $item->product_id)
-                        ->where('name', $item->color)
-                        ->decrement('stock', $variantItems->sum('quantity'));
-                }
             }
 
             $lockedOrder->update($data);

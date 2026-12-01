@@ -113,6 +113,54 @@ class AdminOrderManagementTest extends TestCase
             ->assertDontSee($processingOrder->order_number);
     }
 
+    public function test_order_status_can_only_move_forward_and_completed_orders_are_locked(): void
+    {
+        $admin = $this->createAdmin();
+        $order = $this->createOrder();
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.orders.show', $order))
+            ->assertOk()
+            ->assertSee('value="shipped"', false)
+            ->assertSee('value="cancelled"', false)
+            ->assertDontSee('value="processing"', false);
+
+        $this->actingAs($admin, 'admin')
+            ->from(route('admin.orders.show', $order))
+            ->put(route('admin.orders.status', $order), ['status' => 'completed'])
+            ->assertRedirect(route('admin.orders.show', $order))
+            ->assertSessionHasErrors('status');
+        $this->assertSame('processing', $order->fresh()->status);
+
+        $this->actingAs($admin, 'admin')
+            ->put(route('admin.orders.status', $order), ['status' => 'shipped'])
+            ->assertRedirect(route('admin.orders.show', $order));
+
+        $this->actingAs($admin, 'admin')
+            ->from(route('admin.orders.show', $order))
+            ->put(route('admin.orders.status', $order), ['status' => 'processing'])
+            ->assertRedirect(route('admin.orders.show', $order))
+            ->assertSessionHasErrors('status');
+        $this->assertSame('shipped', $order->fresh()->status);
+
+        $this->actingAs($admin, 'admin')
+            ->put(route('admin.orders.status', $order), ['status' => 'completed'])
+            ->assertRedirect(route('admin.orders.show', $order));
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.orders.show', $order))
+            ->assertOk()
+            ->assertSee('This order is completed. Its status can no longer be changed.')
+            ->assertDontSee('id="order-status-form"', false);
+
+        $this->actingAs($admin, 'admin')
+            ->from(route('admin.orders.show', $order))
+            ->put(route('admin.orders.status', $order), ['status' => 'shipped'])
+            ->assertRedirect(route('admin.orders.show', $order))
+            ->assertSessionHasErrors('status');
+        $this->assertSame('completed', $order->fresh()->status);
+    }
+
     public function test_admin_order_notifications_are_persistent_and_can_be_marked_read(): void
     {
         $admin = $this->createAdmin();
@@ -233,7 +281,7 @@ class AdminOrderManagementTest extends TestCase
         $this->assertStringContainsString('Range Total Sales', $csv);
     }
 
-    public function test_cancelling_order_restores_stock_and_reopening_reserves_it_again(): void
+    public function test_cancelling_order_restores_stock_and_cannot_be_reopened(): void
     {
         $admin = $this->createAdmin();
         $product = Product::create([
@@ -252,12 +300,14 @@ class AdminOrderManagementTest extends TestCase
         $this->assertSame(10, $product->fresh()->stock);
 
         $this->actingAs($admin, 'admin')
+            ->from(route('admin.orders.show', $order))
             ->put(route('admin.orders.status', $order), ['status' => 'processing'])
-            ->assertRedirect(route('admin.orders.show', $order));
-        $this->assertSame(8, $product->fresh()->stock);
+            ->assertRedirect(route('admin.orders.show', $order))
+            ->assertSessionHasErrors('status');
+        $this->assertSame(10, $product->fresh()->stock);
     }
 
-    public function test_cancelling_variant_order_restores_and_reopen_reserves_variant_stock(): void
+    public function test_cancelling_variant_order_restores_stock_and_cannot_be_reopened(): void
     {
         $admin = $this->createAdmin();
         $product = Product::create([
@@ -278,10 +328,12 @@ class AdminOrderManagementTest extends TestCase
         $this->assertSame(10, $variant->fresh()->stock);
 
         $this->actingAs($admin, 'admin')
+            ->from(route('admin.orders.show', $order))
             ->put(route('admin.orders.status', $order), ['status' => 'processing'])
-            ->assertRedirect(route('admin.orders.show', $order));
-        $this->assertSame(8, $product->fresh()->stock);
-        $this->assertSame(8, $variant->fresh()->stock);
+            ->assertRedirect(route('admin.orders.show', $order))
+            ->assertSessionHasErrors('status');
+        $this->assertSame(10, $product->fresh()->stock);
+        $this->assertSame(10, $variant->fresh()->stock);
     }
 
     private function createAdmin(): User

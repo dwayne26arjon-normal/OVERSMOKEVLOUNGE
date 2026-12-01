@@ -17,6 +17,7 @@ class RefundRequest extends Model
         'description',
         'admin_note',
         'approved_amount',
+        'refund_method',
         'reviewed_at',
         'completed_at',
     ];

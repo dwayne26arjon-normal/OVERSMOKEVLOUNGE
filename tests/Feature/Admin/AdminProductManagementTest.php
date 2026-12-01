@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\AdminActivityLog;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -44,6 +45,8 @@ class AdminProductManagementTest extends TestCase
             ->assertSee('Low stock')
             ->assertSee('id="inventoryDeleteDialog"', false)
             ->assertSee('data-inventory-delete-form', false)
+            ->assertSee('Stock in')
+            ->assertSee('Stock out')
             ->assertSee('.delete-confirm-dialog::backdrop', false)
             ->assertDontSee('onsubmit="return confirm(', false)
             ->assertDontSee('window.confirm', false);
@@ -151,6 +154,64 @@ class AdminProductManagementTest extends TestCase
             ->assertDontSee('Pod Device');
     }
 
+    public function test_stock_in_and_out_update_quantities_and_record_staff_reason_in_activity_log(): void
+    {
+        $admin = $this->createAdmin();
+        $product = Product::create([
+            'name' => 'Berry Juice',
+            'category' => 'Juices',
+            'price' => 450,
+            'stock' => 8,
+            'is_active' => true,
+        ]);
+        $variant = $product->variants()->create(['name' => 'Strawberry Ice', 'stock' => 8]);
+        $this->actingAs($admin, 'admin');
+
+        $this->post(route('admin.inventory.stock', $product), [
+            'direction' => 'out',
+            'quantity' => 2,
+            'variant_id' => $variant->id,
+            'reason' => 'Two bottles were damaged.',
+        ])->assertRedirect(route('admin.inventory.index'));
+
+        $this->assertSame(6, $product->fresh()->stock);
+        $this->assertSame(6, $variant->fresh()->stock);
+        $this->assertDatabaseHas('admin_activity_logs', [
+            'user_id' => $admin->id,
+            'product_id' => $product->id,
+            'action' => 'stock_out',
+            'reason' => 'Two bottles were damaged.',
+        ]);
+
+        $this->post(route('admin.inventory.stock', $product), [
+            'direction' => 'in',
+            'quantity' => 1,
+            'variant_id' => $variant->id,
+            'reason' => 'One customer return passed inspection.',
+        ])->assertRedirect(route('admin.inventory.index'));
+        $this->assertSame(7, $product->fresh()->stock);
+        $this->assertSame(7, $variant->fresh()->stock);
+
+        $this->from(route('admin.inventory.index'))
+            ->post(route('admin.inventory.stock', $product), [
+                'direction' => 'out',
+                'quantity' => 8,
+                'variant_id' => $variant->id,
+                'reason' => 'Invalid overdraw attempt.',
+            ])
+            ->assertRedirect(route('admin.inventory.index'))
+            ->assertSessionHasErrors('quantity');
+        $this->assertSame(7, $product->fresh()->stock);
+
+        $this->get(route('admin.activity-logs.index'))
+            ->assertOk()
+            ->assertSee('Activity log')
+            ->assertSee($admin->name)
+            ->assertSee('Stock out')
+            ->assertSee('Two bottles were damaged.')
+            ->assertSee('One customer return passed inspection.');
+    }
+
     public function test_admin_product_catalog_shows_classifications_and_filters_by_category(): void
     {
         $admin = $this->createAdmin();
@@ -230,9 +291,51 @@ class AdminProductManagementTest extends TestCase
         $this->actingAs($admin, 'admin')
             ->get(route('admin.products.edit', $product))
             ->assertOk()
+            ->assertSee('Reason for this change')
             ->assertSee('id="saveConfirmDialog"', false)
             ->assertSee('id="confirmSaveChanges"', false)
             ->assertSee('Save your changes to “Confirm Pod”?');
+    }
+
+    public function test_product_edits_require_a_reason_and_activity_log_keeps_the_change(): void
+    {
+        $admin = $this->createAdmin();
+        $product = Product::create([
+            'name' => 'Old Product Name',
+            'category' => 'Devices',
+            'price' => 100,
+            'stock' => 10,
+            'is_active' => true,
+        ]);
+        $this->actingAs($admin, 'admin');
+
+        $this->from(route('admin.products.edit', $product))
+            ->put(route('admin.products.update', $product), [
+                'name' => 'Updated Product Name',
+                'category' => 'Devices',
+                'price' => 100,
+                'stock' => 8,
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.products.edit', $product))
+            ->assertSessionHasErrors('change_reason');
+        $this->assertSame('Old Product Name', $product->fresh()->name);
+
+        $this->put(route('admin.products.update', $product), [
+            'change_reason' => 'Corrected the name and stock count.',
+            'name' => 'Updated Product Name',
+            'category' => 'Devices',
+            'price' => 100,
+            'stock' => 8,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.products.index'));
+
+        $activity = AdminActivityLog::query()->where('action', 'product_updated')->firstOrFail();
+        $this->assertSame('Corrected the name and stock count.', $activity->reason);
+        $this->assertSame('Old Product Name', $activity->details['name']['from']);
+        $this->assertSame('Updated Product Name', $activity->details['name']['to']);
+        $this->assertSame(10, $activity->details['stock']['from']);
+        $this->assertSame(8, $activity->details['stock']['to']);
     }
 
     public function test_product_created_by_admin_appears_in_customer_store(): void
@@ -263,7 +366,7 @@ class AdminProductManagementTest extends TestCase
         $this->actingAs($admin, 'admin')
             ->get(route('admin.products.edit', $product))
             ->assertOk()
-            ->assertSee('Featured product')
+            ->assertSee('Include in homepage carousel')
             ->assertSee('Hot item')
             ->assertSee('Best seller')
             ->assertSee('name="is_featured"', false)
@@ -313,6 +416,7 @@ class AdminProductManagementTest extends TestCase
         Storage::disk('public')->assertExists($product->image_path);
 
         $this->put(route('admin.products.update', $product), [
+            'change_reason' => 'Corrected product details and inventory.',
             'name' => 'Cloud Pod Plus',
             'brand' => 'Vape Co',
             'category' => 'Pod Systems',
@@ -327,6 +431,12 @@ class AdminProductManagementTest extends TestCase
             'name' => 'Cloud Pod Plus',
             'is_featured' => false,
             'stock' => 12,
+        ]);
+        $this->assertDatabaseHas('admin_activity_logs', [
+            'user_id' => $admin->id,
+            'product_id' => $product->id,
+            'action' => 'product_updated',
+            'reason' => 'Corrected product details and inventory.',
         ]);
 
         $this->get(route('admin.products.index'))
@@ -474,6 +584,7 @@ class AdminProductManagementTest extends TestCase
             ->assertSee(asset('storage/' . $firstImagePath), false);
 
         $this->put(route('admin.products.update', $product), [
+            'change_reason' => 'Reviewed the existing option stock.',
             'name' => 'Berry Juice',
             'category' => 'Juices',
             'price' => 450,
@@ -486,6 +597,7 @@ class AdminProductManagementTest extends TestCase
         Storage::disk('public')->assertExists($firstImagePath);
 
         $this->put(route('admin.products.update', $product), [
+            'change_reason' => 'Updated the option image.',
             'name' => 'Berry Juice',
             'category' => 'Juices',
             'price' => 450,

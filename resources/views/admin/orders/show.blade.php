@@ -8,24 +8,31 @@
             <a class="back-link" href="{{ route('admin.orders.index') }}">← Back to orders</a>
             <h1>Order #{{ $order->order_number }}</h1>
         </div>
-        <form
-            class="status-form"
-            id="order-status-form"
-            method="POST"
-            action="{{ route('admin.orders.status', $order) }}"
-            data-order-number="{{ $order->order_number }}"
-            data-current-status="{{ $order->status }}"
-        >
-            @csrf
-            @method('PUT')
-            <label class="sr-only" for="order-status">Order status</label>
-            <select id="order-status" name="status">
-                @foreach ($statuses as $status)
-                    <option value="{{ $status }}" @selected($order->status === $status)>{{ ucfirst($status) }}</option>
-                @endforeach
-            </select>
-            <button class="secondary-button" type="submit">Update status</button>
-        </form>
+        @if ($nextStatuses)
+            <form
+                class="status-form"
+                id="order-status-form"
+                method="POST"
+                action="{{ route('admin.orders.status', $order) }}"
+                data-order-number="{{ $order->order_number }}"
+                data-current-status="{{ $order->status }}"
+            >
+                @csrf
+                @method('PUT')
+                <label class="sr-only" for="order-status">Order status</label>
+                <select id="order-status" name="status" required>
+                    <option value="" selected disabled>{{ ucfirst($order->status) }}</option>
+                    @foreach ($nextStatuses as $status)
+                        <option value="{{ $status }}">{{ ucfirst($status) }}</option>
+                    @endforeach
+                </select>
+                <button class="secondary-button" type="submit">Update status</button>
+            </form>
+        @elseif ($order->status === 'completed')
+            <p class="status-locked-message">This order is completed. Its status can no longer be changed.</p>
+        @elseif ($order->status === 'cancelled')
+            <p class="status-locked-message">This order was cancelled and cannot be reopened.</p>
+        @endif
     </div>
 
     @error('invoice')
@@ -120,6 +127,7 @@
         .order-detail-heading h1 { margin-top: 9px; font-size: 21px; }
         .back-link { color: #a995dc; font-size: 9px; text-decoration: none; }
         .status-form { display: flex; align-items: center; gap: 7px; }
+        .status-locked-message { margin: 0; color: #888291; font-size: 10px; }
         .status-form select { height: 31px; padding: 0 9px; border: 1px solid #302a3b; border-radius: 5px; background: #13111a; color: #eee; font: inherit; font-size: 9px; }
         .status-confirm-dialog { width: min(420px, calc(100% - 32px)); padding: 26px; border: 1px solid rgba(124,92,240,.5); border-radius: 14px; color: #f3efff; background: #15121c; text-align: center; box-shadow: 0 24px 80px rgba(0,0,0,.55), 0 0 32px rgba(124,92,240,.12); }
         .status-confirm-dialog::backdrop { background: rgba(5,4,10,.78); backdrop-filter: blur(5px); }
@@ -180,50 +188,49 @@
         const statusConfirmWarning = document.getElementById('statusConfirmWarning');
         let confirmedStatusUpdate = false;
 
-        orderStatusForm.addEventListener('submit', event => {
-            if (confirmedStatusUpdate) {
-                confirmedStatusUpdate = false;
-                return;
-            }
+        if (orderStatusForm) {
+            orderStatusForm.addEventListener('submit', event => {
+                if (confirmedStatusUpdate) {
+                    confirmedStatusUpdate = false;
+                    return;
+                }
 
-            const previousStatus = orderStatusForm.dataset.currentStatus;
-            const nextStatus = orderStatusSelect.value;
+                const previousStatus = orderStatusForm.dataset.currentStatus;
+                const nextStatus = orderStatusSelect.value;
 
-            if (previousStatus === nextStatus) {
+                if (previousStatus === nextStatus) {
+                    event.preventDefault();
+                    orderStatusSelect.value = previousStatus;
+                    return;
+                }
+
+                const orderNumber = orderStatusForm.dataset.orderNumber;
+                const currentLabel = previousStatus.charAt(0).toUpperCase() + previousStatus.slice(1);
+                const nextLabel = nextStatus.charAt(0).toUpperCase() + nextStatus.slice(1);
+                document.getElementById('statusConfirmMessage').textContent =
+                    `Update order ${orderNumber} from ${currentLabel} to ${nextLabel}?`;
+
+                if (nextStatus === 'cancelled') {
+                    statusConfirmWarning.textContent = 'Cancelling this order will return its items to available inventory.';
+                    statusConfirmWarning.hidden = false;
+                } else {
+                    statusConfirmWarning.textContent = '';
+                    statusConfirmWarning.hidden = true;
+                }
+
                 event.preventDefault();
-                orderStatusSelect.value = previousStatus;
-                return;
-            }
+                statusConfirmDialog.showModal();
+            });
 
-            const orderNumber = orderStatusForm.dataset.orderNumber;
-            const currentLabel = previousStatus.charAt(0).toUpperCase() + previousStatus.slice(1);
-            const nextLabel = nextStatus.charAt(0).toUpperCase() + nextStatus.slice(1);
-            document.getElementById('statusConfirmMessage').textContent =
-                `Update order ${orderNumber} from ${currentLabel} to ${nextLabel}?`;
-
-            if (nextStatus === 'cancelled') {
-                statusConfirmWarning.textContent = 'Cancelling this order will return its items to available inventory.';
-                statusConfirmWarning.hidden = false;
-            } else if (previousStatus === 'cancelled') {
-                statusConfirmWarning.textContent = 'Reopening this order will reserve its items from available inventory.';
-                statusConfirmWarning.hidden = false;
-            } else {
-                statusConfirmWarning.textContent = '';
-                statusConfirmWarning.hidden = true;
-            }
-
-            event.preventDefault();
-            statusConfirmDialog.showModal();
-        });
-
-        document.getElementById('cancelStatusUpdate').addEventListener('click', () => statusConfirmDialog.close());
-        document.getElementById('confirmStatusUpdate').addEventListener('click', () => {
-            confirmedStatusUpdate = true;
-            statusConfirmDialog.close();
-            orderStatusForm.requestSubmit();
-        });
-        statusConfirmDialog.addEventListener('close', () => {
-            if (! confirmedStatusUpdate) orderStatusSelect.value = orderStatusForm.dataset.currentStatus;
-        });
+            document.getElementById('cancelStatusUpdate').addEventListener('click', () => statusConfirmDialog.close());
+            document.getElementById('confirmStatusUpdate').addEventListener('click', () => {
+                confirmedStatusUpdate = true;
+                statusConfirmDialog.close();
+                orderStatusForm.requestSubmit();
+            });
+            statusConfirmDialog.addEventListener('close', () => {
+                if (! confirmedStatusUpdate) orderStatusSelect.value = orderStatusForm.dataset.currentStatus;
+            });
+        }
     </script>
 @endpush

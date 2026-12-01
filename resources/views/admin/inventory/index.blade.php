@@ -10,6 +10,10 @@
         </div>
     </div>
 
+    @if ($errors->any())
+        <div class="inventory-error" role="alert">{{ $errors->first() }}</div>
+    @endif
+
     <nav class="inventory-tabs" aria-label="Inventory sections">
         <a class="inventory-tab active" href="{{ route('admin.inventory.index') }}" aria-current="page">Stock overview</a>
         <a class="inventory-tab" href="{{ route('admin.products.index') }}">Stock management</a>
@@ -105,6 +109,8 @@
                             </td>
                             <td>
                                 <div class="inventory-actions">
+                                    <button class="stock-adjust-button stock-in-button" type="button" data-stock-direction="in" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-variants="@json($product->variants->map(fn ($variant) => ['id' => $variant->id, 'name' => $variant->name])->values())">Stock in</button>
+                                    <button class="stock-adjust-button stock-out-button" type="button" data-stock-direction="out" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-variants="@json($product->variants->map(fn ($variant) => ['id' => $variant->id, 'name' => $variant->name])->values())">Stock out</button>
                                     <a class="icon-action edit-action" href="{{ route('admin.products.edit', $product) }}" aria-label="Edit {{ $product->name }}" title="Edit product">
                                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
                                     </a>
@@ -130,6 +136,27 @@
             </div>
         @endif
     </section>
+
+    <dialog class="stock-adjust-dialog" id="stockAdjustDialog" aria-labelledby="stockAdjustTitle">
+        <form method="POST" id="stockAdjustForm" data-stock-url-template="{{ route('admin.inventory.stock', ['product' => '__PRODUCT_ID__']) }}">
+            @csrf
+            <h2 id="stockAdjustTitle">Adjust stock</h2>
+            <p class="stock-adjust-product" id="stockAdjustProduct"></p>
+            <input type="hidden" name="direction" id="stockAdjustDirection">
+            <label class="stock-adjust-option" id="stockAdjustOptionField" for="stockAdjustOption">
+                Product option
+                <select id="stockAdjustOption" name="variant_id"></select>
+            </label>
+            <label for="stockAdjustQuantity">Quantity</label>
+            <input id="stockAdjustQuantity" type="number" name="quantity" min="1" step="1" required>
+            <label for="stockAdjustReason">Reason</label>
+            <textarea id="stockAdjustReason" name="reason" maxlength="1000" placeholder="For example: returned item or damaged item" required></textarea>
+            <div class="stock-adjust-actions">
+                <button class="secondary-button" type="button" id="cancelStockAdjust">Cancel</button>
+                <button class="primary-button" type="submit" id="submitStockAdjust">Save stock change</button>
+            </div>
+        </form>
+    </dialog>
 
     <dialog class="delete-confirm-dialog inventory-delete-dialog" id="inventoryDeleteDialog" aria-labelledby="inventoryDeleteTitle" aria-describedby="inventoryDeleteMessage">
         <div class="delete-dialog-icon" aria-hidden="true">!</div>
@@ -187,6 +214,23 @@
         .status-empty { border-color: rgba(225, 77, 97, .35); background: rgba(151, 34, 52, .12); color: #ff7888; }
         .actions-heading { text-align: center !important; }
         .inventory-actions { display: flex; justify-content: center; align-items: center; gap: 6px; }
+        .inventory-actions { flex-wrap: wrap; }
+        .stock-adjust-button { min-height: 23px; padding: 0 6px; border: 1px solid #393347; border-radius: 4px; background: #17141f; color: #c8c2d2; font: inherit; font-size: 8px; cursor: pointer; white-space: nowrap; }
+        .stock-adjust-button:hover { border-color: #7655df; color: #fff; }
+        .stock-in-button { color: #60d9a1; }
+        .stock-out-button { color: #ff9aa7; }
+        .inventory-error { margin-bottom: 12px; padding: 10px 12px; border: 1px solid rgba(225,77,97,.3); border-radius: 6px; color: #ff9aa7; background: rgba(151,34,52,.12); font-size: 10px; }
+        .stock-adjust-dialog { width: min(390px, calc(100vw - 32px)); padding: 22px; border: 1px solid #393044; border-radius: 10px; background: #17141f; color: #f4f1ff; box-shadow: 0 22px 70px rgba(0,0,0,.55); }
+        .stock-adjust-dialog::backdrop { background: rgba(5,4,8,.72); backdrop-filter: blur(3px); }
+        .stock-adjust-dialog h2 { margin: 0; font: 600 16px 'Outfit', sans-serif; }
+        .stock-adjust-dialog p { margin: 6px 0 16px; color: #aaa4b2; font-size: 10px; }
+        .stock-adjust-dialog label { display: block; margin: 12px 0 6px; color: #bcb6c7; font-size: 10px; font-weight: 600; }
+        .stock-adjust-dialog input, .stock-adjust-dialog select, .stock-adjust-dialog textarea { width: 100%; min-height: 35px; padding: 8px 10px; border: 1px solid #302a3b; border-radius: 5px; outline: 0; background: #121019; color: #f0edf5; font: inherit; font-size: 10px; }
+        .stock-adjust-dialog textarea { min-height: 76px; resize: vertical; }
+        .stock-adjust-dialog input:focus, .stock-adjust-dialog select:focus, .stock-adjust-dialog textarea:focus { border-color: #7045eb; }
+        .stock-adjust-option[hidden] { display: none; }
+        .stock-adjust-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+        .stock-adjust-actions form { margin: 0; }
         .inventory-actions form { display: flex; margin: 0; }
         .icon-action { display: grid; width: 21px; height: 23px; place-items: center; padding: 3px; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
         .icon-action:hover { background: #211b2c; }
@@ -227,6 +271,41 @@
         confirmInventoryDelete.addEventListener('click', () => pendingInventoryDeleteForm?.requestSubmit());
         inventoryDeleteDialog.addEventListener('click', event => {
             if (event.target === inventoryDeleteDialog) inventoryDeleteDialog.close();
+        });
+
+        const stockAdjustDialog = document.getElementById('stockAdjustDialog');
+        const stockAdjustForm = document.getElementById('stockAdjustForm');
+        const stockAdjustOptionField = document.getElementById('stockAdjustOptionField');
+        const stockAdjustOption = document.getElementById('stockAdjustOption');
+        const stockAdjustDirection = document.getElementById('stockAdjustDirection');
+        const submitStockAdjust = document.getElementById('submitStockAdjust');
+
+        document.querySelectorAll('[data-stock-direction]').forEach(button => {
+            button.addEventListener('click', () => {
+                const variants = JSON.parse(button.dataset.productVariants);
+                stockAdjustForm.action = stockAdjustForm.dataset.stockUrlTemplate
+                    .replace('__PRODUCT_ID__', encodeURIComponent(button.dataset.productId));
+                stockAdjustDirection.value = button.dataset.stockDirection;
+                document.getElementById('stockAdjustProduct').textContent = button.dataset.productName;
+                document.getElementById('stockAdjustTitle').textContent = button.dataset.stockDirection === 'in' ? 'Stock in' : 'Stock out';
+                submitStockAdjust.textContent = button.dataset.stockDirection === 'in' ? 'Add stock' : 'Remove stock';
+                stockAdjustOption.replaceChildren();
+                variants.forEach(variant => {
+                    const option = document.createElement('option');
+                    option.value = variant.id;
+                    option.textContent = variant.name;
+                    stockAdjustOption.append(option);
+                });
+                stockAdjustOptionField.hidden = variants.length === 0;
+                stockAdjustOption.required = variants.length > 0;
+                stockAdjustOption.disabled = variants.length === 0;
+                stockAdjustDialog.showModal();
+            });
+        });
+
+        document.getElementById('cancelStockAdjust').addEventListener('click', () => stockAdjustDialog.close());
+        stockAdjustDialog.addEventListener('click', event => {
+            if (event.target === stockAdjustDialog) stockAdjustDialog.close();
         });
     </script>
 @endpush

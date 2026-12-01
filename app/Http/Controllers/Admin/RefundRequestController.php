@@ -83,6 +83,7 @@ class RefundRequestController extends Controller
                 'max:'.$refundRequest->order->total,
             ],
             'admin_note' => ['required_if:status,rejected', 'nullable', 'string', 'max:2000'],
+            'refund_method' => ['required_if:status,refunded', 'nullable', 'string', 'max:500'],
         ]);
 
         DB::transaction(function () use ($request, $refundRequest, $data): void {
@@ -106,6 +107,7 @@ class RefundRequestController extends Controller
             if ($lockedRequest->status === 'approved' && $data['status'] === 'refunded') {
                 $lockedRequest->update([
                     'status' => 'refunded',
+                    'refund_method' => $data['refund_method'],
                     'completed_by' => $request->user('admin')->id,
                     'completed_at' => now(),
                 ]);

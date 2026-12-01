@@ -151,8 +151,17 @@ class RefundRequestManagementTest extends TestCase
             ->assertDontSee('window.confirm', false);
 
         $this->actingAs($admin, 'admin')
+            ->from(route('admin.refunds.show', $refundRequest))
             ->patch(route('admin.refunds.update', $refundRequest), [
                 'status' => 'refunded',
+            ])
+            ->assertRedirect(route('admin.refunds.show', $refundRequest))
+            ->assertSessionHasErrors('refund_method');
+
+        $this->actingAs($admin, 'admin')
+            ->patch(route('admin.refunds.update', $refundRequest), [
+                'status' => 'refunded',
+                'refund_method' => 'GCash transfer, reference 123456',
             ])
             ->assertRedirect(route('admin.refunds.show', $refundRequest));
 
@@ -160,8 +169,13 @@ class RefundRequestManagementTest extends TestCase
             'id' => $refundRequest->id,
             'status' => 'refunded',
             'completed_by' => $admin->id,
+            'refund_method' => 'GCash transfer, reference 123456',
         ]);
         $this->assertNotNull($refundRequest->fresh()->completed_at);
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.refunds.show', $refundRequest))
+            ->assertOk()
+            ->assertSee('using GCash transfer, reference 123456');
     }
 
     public function test_admin_must_provide_a_reason_to_decline_and_cannot_approve_more_than_order_total(): void

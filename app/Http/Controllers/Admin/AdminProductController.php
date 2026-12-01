@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminActivityLog;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -232,6 +233,7 @@ class AdminProductController extends Controller
     public function inventory(Request $request): View
     {
         $products = Product::query()
+            ->with('variants')
             ->when($request->filled('q'), function ($query) use ($request) {
                 $search = $request->string('q')->trim()->toString();
                 $query->where(function ($query) use ($search) {
@@ -274,6 +276,7 @@ class AdminProductController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validatedProduct($request);
+        $changeReason = $data['change_reason'] ?? 'New product added to the catalog.';
         $image = $data['image'] ?? null;
         $featuredImage = $data['featured_image'] ?? null;
         $variants = array_map(
@@ -284,7 +287,7 @@ class AdminProductController extends Controller
             ],
             $data['variants'] ?? []
         );
-        unset($data['image'], $data['featured_image'], $data['variants']);
+        unset($data['image'], $data['featured_image'], $data['variants'], $data['change_reason']);
         $data['is_active'] = $request->boolean('is_active');
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_hot'] = $request->boolean('is_hot');
@@ -311,11 +314,18 @@ class AdminProductController extends Controller
             $variants = [];
         }
 
-        DB::transaction(function () use ($data, $variants, $variantLabel) {
+        DB::transaction(function () use ($data, $variants, $variantLabel, $request, $changeReason) {
             $product = Product::create($data);
             if ($variantLabel) {
                 $product->variants()->createMany($variants);
             }
+            $this->recordActivity(
+                $request,
+                $product,
+                'product_created',
+                $this->productSnapshot($product->load('variants')),
+                $changeReason
+            );
         });
 
         return redirect()->route('admin.products.index')->with('status', 'Product added successfully.');
@@ -334,6 +344,7 @@ class AdminProductController extends Controller
     public function update(Request $request, Product $product): RedirectResponse
     {
         $data = $this->validatedProduct($request);
+        $changeReason = $data['change_reason'];
         $image = $data['image'] ?? null;
         $featuredImage = $data['featured_image'] ?? null;
         $variants = array_map(
@@ -344,7 +355,7 @@ class AdminProductController extends Controller
             ],
             $data['variants'] ?? []
         );
-        unset($data['image'], $data['featured_image'], $data['variants']);
+        unset($data['image'], $data['featured_image'], $data['variants'], $data['change_reason']);
         $data['is_active'] = $request->boolean('is_active');
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_hot'] = $request->boolean('is_hot');
@@ -403,17 +414,19 @@ class AdminProductController extends Controller
             $variants = [];
         }
 
-        DB::transaction(function () use ($product, $data, $variants, $variantLabel) {
-            $product->update($data);
+        DB::transaction(function () use ($product, $data, $variants, $variantLabel, $request, $changeReason) {
+            $lockedProduct = Product::query()->lockForUpdate()->findOrFail($product->id);
+            $before = $this->productSnapshot($lockedProduct->load('variants'));
+            $lockedProduct->update($data);
             $variantNames = array_column($variants, 'name');
             if ($variantNames) {
-                $product->variants()->whereNotIn('name', $variantNames)->delete();
+                $lockedProduct->variants()->whereNotIn('name', $variantNames)->delete();
             } else {
-                $product->variants()->delete();
+                $lockedProduct->variants()->delete();
             }
             if ($variantLabel) {
                 foreach ($variants as $variant) {
-                    $product->variants()->updateOrCreate(
+                    $lockedProduct->variants()->updateOrCreate(
                         ['name' => $variant['name']],
                         [
                             'stock' => $variant['stock'],
@@ -421,6 +434,17 @@ class AdminProductController extends Controller
                         ]
                     );
                 }
+            }
+            $lockedProduct->refresh()->load('variants');
+            $after = $this->productSnapshot($lockedProduct);
+            $changes = [];
+            foreach ($after as $field => $value) {
+                if ($before[$field] !== $value) {
+                    $changes[$field] = ['from' => $before[$field], 'to' => $value];
+                }
+            }
+            if ($changes) {
+                $this->recordActivity($request, $lockedProduct, 'product_updated', $changes, $changeReason);
             }
         });
 
@@ -431,6 +455,82 @@ class AdminProductController extends Controller
         }
 
         return redirect()->route('admin.products.index')->with('status', 'Product updated successfully.');
+    }
+
+    public function adjustStock(Request $request, Product $product): RedirectResponse
+    {
+        $data = $request->validate([
+            'direction' => ['required', Rule::in(['in', 'out'])],
+            'quantity' => ['required', 'integer', 'min:1', 'max:4294967295'],
+            'variant_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('product_variants', 'id')->where('product_id', $product->id),
+            ],
+            'reason' => ['required', 'string', 'max:1000'],
+        ]);
+
+        DB::transaction(function () use ($request, $product, $data): void {
+            $lockedProduct = Product::query()->lockForUpdate()->findOrFail($product->id);
+            $variants = $lockedProduct->variants()->lockForUpdate()->get();
+            $variant = null;
+
+            if ($variants->isNotEmpty()) {
+                if (empty($data['variant_id'])) {
+                    throw ValidationException::withMessages([
+                        'variant_id' => ['Choose the product option to adjust.'],
+                    ]);
+                }
+                $variant = $variants->firstWhere('id', (int) $data['variant_id']);
+                if (! $variant) {
+                    throw ValidationException::withMessages([
+                        'variant_id' => ['Choose a valid product option.'],
+                    ]);
+                }
+            } elseif (! empty($data['variant_id'])) {
+                throw ValidationException::withMessages([
+                    'variant_id' => ['This product does not have options.'],
+                ]);
+            }
+
+            $quantity = (int) $data['quantity'];
+            $stockBefore = $variant ? $variant->stock : $lockedProduct->stock;
+            if ($data['direction'] === 'out' && $stockBefore < $quantity) {
+                throw ValidationException::withMessages([
+                    'quantity' => ['Stock out quantity cannot be greater than the available stock.'],
+                ]);
+            }
+
+            $stockAfter = $data['direction'] === 'in'
+                ? $stockBefore + $quantity
+                : $stockBefore - $quantity;
+            if ($stockAfter > 4294967295 || ($variant && $lockedProduct->stock + ($data['direction'] === 'in' ? $quantity : -$quantity) > 4294967295)) {
+                throw ValidationException::withMessages([
+                    'quantity' => ['The adjusted stock would exceed the maximum allowed quantity.'],
+                ]);
+            }
+
+            if ($variant) {
+                $variant->update(['stock' => $stockAfter]);
+            }
+            $lockedProduct->update([
+                'stock' => $lockedProduct->stock + ($data['direction'] === 'in' ? $quantity : -$quantity),
+            ]);
+
+            $this->recordActivity(
+                $request,
+                $lockedProduct,
+                $data['direction'] === 'in' ? 'stock_in' : 'stock_out',
+                [
+                    'option' => $variant?->name ?? 'Product stock',
+                    'quantity' => $quantity,
+                    'stock' => ['from' => $stockBefore, 'to' => $stockAfter],
+                ],
+                $data['reason']
+            );
+        });
+
+        return redirect()->route('admin.inventory.index')->with('status', 'Stock updated successfully.');
     }
 
     public function destroy(Product $product): RedirectResponse
@@ -451,6 +551,7 @@ class AdminProductController extends Controller
     {
         $variantLabel = $this->optionLabel((string) $request->input('category', ''));
         $data = $request->validate([
+            'change_reason' => [$request->routeIs('admin.products.update') ? 'required' : 'nullable', 'string', 'max:1000'],
             'name' => ['required', 'string', 'max:255'],
             'brand' => ['nullable', 'string', 'max:255'],
             'category' => ['required', 'string', 'max:100'],
@@ -483,6 +584,46 @@ class AdminProductController extends Controller
         }
 
         return $data;
+    }
+
+    private function productSnapshot(Product $product): array
+    {
+        return [
+            'name' => $product->name,
+            'brand' => $product->brand,
+            'category' => $product->category,
+            'description' => $product->description,
+            'price' => (string) $product->price,
+            'stock' => $product->stock,
+            'is_active' => $product->is_active,
+            'is_featured' => $product->is_featured,
+            'is_hot' => $product->is_hot,
+            'is_best_seller' => $product->is_best_seller,
+            'variants' => $product->variants
+                ->mapWithKeys(fn (ProductVariant $variant) => [
+                    $variant->name => [
+                        'stock' => $variant->stock,
+                        'image' => $variant->image_path ? basename($variant->image_path) : null,
+                    ],
+                ])
+                ->all(),
+            'product_image' => $product->image_path ? basename($product->image_path) : null,
+            'featured_image' => $product->featured_image_path ? basename($product->featured_image_path) : null,
+        ];
+    }
+
+    private function recordActivity(Request $request, Product $product, string $action, array $details, string $reason): void
+    {
+        $user = $request->user('admin');
+        AdminActivityLog::create([
+            'user_id' => $user->id,
+            'user_name' => $user->name,
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'action' => $action,
+            'details' => $details,
+            'reason' => $reason,
+        ]);
     }
 
     private function optionLabel(string $category): ?string

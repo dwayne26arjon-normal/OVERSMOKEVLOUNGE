@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminActivityLogController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminPasswordResetController;
 use App\Http\Controllers\Admin\AdminProductController;
@@ -50,6 +51,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
         Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
         Route::get('/inventory', [AdminProductController::class, 'inventory'])->name('inventory.index');
+        Route::post('/inventory/{product}/stock', [AdminProductController::class, 'adjustStock'])->name('inventory.stock');
+        Route::get('/activity-log', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
         Route::middleware('admin.owner')->group(function () {

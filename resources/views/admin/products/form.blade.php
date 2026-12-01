@@ -49,14 +49,14 @@
             <section class="panel form-panel">
                 <div class="form-panel-heading">
                     <h2 class="panel-title">Featured promotional image</h2>
-                    <p class="panel-subtitle">Optional carousel artwork. The carousel frame adapts to show the full image without cropping. Wide 3:1 artwork (1200 × 400 px recommended) works best. This does not replace the catalog photo.</p>
+                    <p class="panel-subtitle">Optional image for the homepage slideshow. A wide image (1200 × 400 px) works best. This does not replace the product photo.</p>
                 </div>
                 <label class="image-drop" for="featured_image">
                     @if ($product->featured_image_path)
                         <img id="featured-image-preview" src="{{ app(\App\Services\ImageStorage::class)->url($product->featured_image_path) }}" alt="Current featured promotional image">
                     @else
                         <img id="featured-image-preview" alt="Featured promotional image preview" hidden>
-                        <span class="image-placeholder" id="featured-image-placeholder"><span class="upload-icon">+</span><strong>Choose promotional artwork</strong><span>Use wide 3:1 artwork for the best fit</span></span>
+                        <span class="image-placeholder" id="featured-image-placeholder"><span class="upload-icon">+</span><strong>Choose slideshow image</strong><span>Wide images work best</span></span>
                     @endif
                     <input type="file" id="featured_image" name="featured_image" accept="image/*">
                 </label>
@@ -108,6 +108,13 @@
                     <textarea id="description" name="description" rows="5" maxlength="5000" placeholder="Add product details...">{{ old('description', $product->description) }}</textarea>
                     @error('description')<p class="field-error">{{ $message }}</p>@enderror
                 </div>
+                @if ($product->exists)
+                    <div class="form-field">
+                        <label for="change_reason">Reason for this change <span>*</span></label>
+                        <textarea id="change_reason" name="change_reason" rows="3" maxlength="1000" placeholder="For example: correct product details or update stock after a delivery" required>{{ old('change_reason') }}</textarea>
+                        @error('change_reason')<p class="field-error">{{ $message }}</p>@enderror
+                    </div>
+                @endif
             </section>
         </div>
 

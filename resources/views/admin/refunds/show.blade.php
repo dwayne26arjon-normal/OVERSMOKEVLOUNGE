@@ -131,17 +131,23 @@
                 <button class="refund-primary-button" type="submit">Save decision</button>
             </form>
         @elseif ($refundRequest->status === 'approved')
-            <p class="refund-muted">Confirm this refund has been sent to the customer outside this website before marking it complete.</p>
+            <p class="refund-muted">After sending the money outside this website, record how you sent it before marking the refund complete.</p>
             <form method="POST" action="{{ route('admin.refunds.update', $refundRequest) }}" data-refund-confirmation="complete">
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="status" value="refunded">
+                <div class="refund-return-method">
+                    <label for="refund-method">How did you return the money? <span>*</span></label>
+                    <input id="refund-method" type="text" name="refund_method" value="{{ old('refund_method') }}" maxlength="500" placeholder="e.g. GCash or MariBank transfer; optional reference number" required>
+                    @error('refund_method') <p class="refund-field-error">{{ $message }}</p> @enderror
+                    <small>Do not enter passwords, PINs, or security codes.</small>
+                </div>
                 <button class="refund-primary-button" type="submit">Mark manually refunded</button>
             </form>
         @else
             <p class="refund-muted">
                 @if ($refundRequest->status === 'refunded')
-                    Completed {{ $refundRequest->completed_at?->timezone(config('app.timezone'))->format('F j, Y \a\t g:i A') }}. This website did not process the payment.
+                    Completed {{ $refundRequest->completed_at?->timezone(config('app.timezone'))->format('F j, Y \a\t g:i A') }} using {{ $refundRequest->refund_method }}. This website did not process the payment.
                 @else
                     Reviewed {{ $refundRequest->reviewed_at?->timezone(config('app.timezone'))->format('F j, Y \a\t g:i A') }} by {{ $refundRequest->reviewer?->name ?? 'Store staff' }}.
                 @endif
@@ -203,6 +209,12 @@
         .refund-review-form input, .refund-review-form select, .refund-review-form textarea { width: 100%; min-height: 34px; padding: 8px 10px; border: 1px solid #302a3b; border-radius: 5px; background: #13111a; color: #eee; font: inherit; font-size: 10px; }
         .refund-review-form textarea { min-height: 85px; resize: vertical; }
         .refund-review-form input:focus, .refund-review-form select:focus, .refund-review-form textarea:focus { border-color: #7045eb; outline: 0; }
+        .refund-return-method { max-width: 560px; margin: 12px 0; }
+        .refund-return-method label { display: block; margin-bottom: 5px; color: #c8c2d2; font-size: 10px; }
+        .refund-return-method label span { color: #b397ff; }
+        .refund-return-method input { width: 100%; min-height: 34px; padding: 8px 10px; border: 1px solid #302a3b; border-radius: 5px; background: #13111a; color: #eee; font: inherit; font-size: 10px; }
+        .refund-return-method input:focus { border-color: #7045eb; outline: 0; }
+        .refund-return-method small { display: block; margin-top: 5px; color: #888291; font-size: 9px; }
         .refund-field-error { margin: 5px 0 0; color: #ff8e9b; font-size: 9px; }
         .refund-primary-button { min-height: 35px; justify-self: start; padding: 0 13px; border: 1px solid #5235a0; border-radius: 6px; background: linear-gradient(100deg, #5127d2, #7140e8); color: #fff; font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
         .refund-primary-button:hover { filter: brightness(1.15); }
@@ -259,7 +271,7 @@
 
                 if (form.dataset.refundConfirmation === 'complete') {
                     refundConfirmTitle.textContent = 'Mark refund as complete?';
-                    refundConfirmMessage.textContent = 'Confirm you have sent the approved refund to the customer outside this website. This only records the completion; it does not transfer money.';
+                    refundConfirmMessage.textContent = `Confirm you have sent the approved refund using ${form.querySelector('[name="refund_method"]').value}? This only records the completion; it does not transfer money.`;
                     confirmRefundAction.textContent = 'Mark as refunded';
                 } else if (refundStatus.value === 'approved') {
                     refundConfirmTitle.textContent = 'Approve this refund request?';

@@ -52,6 +52,30 @@ class AdminProductManagementTest extends TestCase
             ->assertDontSee('window.confirm', false);
     }
 
+    public function test_inventory_stock_buttons_escape_variant_data_for_html_attributes(): void
+    {
+        $admin = $this->createAdmin();
+        $product = Product::create([
+            'name' => 'Berry Juice',
+            'category' => 'Juices',
+            'price' => 450,
+            'stock' => 8,
+            'is_active' => true,
+        ]);
+        $variant = $product->variants()->create([
+            'name' => 'Strawberry Ice',
+            'stock' => 8,
+        ]);
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('admin.inventory.index'))
+            ->assertOk()
+            ->assertSee(
+                'data-product-variants="[{&quot;id&quot;:'.$variant->id.',&quot;name&quot;:&quot;Strawberry Ice&quot;}]',
+                false
+            );
+    }
+
     public function test_product_and_inventory_lists_use_scroll_pagination_with_page_totals(): void
     {
         $admin = $this->createAdmin();

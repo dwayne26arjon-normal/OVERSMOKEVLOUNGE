@@ -175,6 +175,31 @@ class RefundRequestTest extends TestCase
             ->assertSee('video/mp4');
     }
 
+    public function test_customer_orders_page_shows_method_used_to_complete_refund(): void
+    {
+        $customer = User::factory()->create();
+        $admin = User::factory()->create(['is_admin' => true]);
+        $order = $this->createOrder($customer);
+
+        RefundRequest::create([
+            'order_id' => $order->id,
+            'user_id' => $customer->id,
+            'reviewed_by' => $admin->id,
+            'completed_by' => $admin->id,
+            'status' => 'refunded',
+            'description' => 'The item arrived damaged.',
+            'approved_amount' => 900,
+            'refund_method' => 'GCash transfer, reference 123456',
+            'reviewed_at' => now(),
+            'completed_at' => now(),
+        ]);
+
+        $this->actingAs($customer, 'web')
+            ->get(route('orders'))
+            ->assertOk()
+            ->assertSee('Refund method: GCash transfer, reference 123456');
+    }
+
     public function test_customer_cannot_submit_unsupported_evidence(): void
     {
         $customer = User::factory()->create();

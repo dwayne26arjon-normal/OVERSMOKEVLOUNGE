@@ -202,6 +202,7 @@
                                         <span>Store response: {{ $order->refundRequest->admin_note }}</span>
                                     @endif
                                     @if ($order->refundRequest->status === 'refunded' && $order->refundRequest->completed_at)
+                                        <span>Refund method: {{ $order->refundRequest->refund_method }}</span>
                                         <span>The store recorded the manual refund as completed {{ $order->refundRequest->completed_at->timezone(config('app.timezone'))->format('M j, Y · g:i A') }}. No payment is processed by this website.</span>
                                     @endif
                                     @if ($order->refundRequest->evidences->isNotEmpty())

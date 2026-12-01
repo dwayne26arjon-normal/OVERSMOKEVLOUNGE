@@ -109,8 +109,8 @@
                             </td>
                             <td>
                                 <div class="inventory-actions">
-                                    <button class="stock-adjust-button stock-in-button" type="button" data-stock-direction="in" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-variants="@json($product->variants->map(fn ($variant) => ['id' => $variant->id, 'name' => $variant->name])->values())">Stock in</button>
-                                    <button class="stock-adjust-button stock-out-button" type="button" data-stock-direction="out" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-variants="@json($product->variants->map(fn ($variant) => ['id' => $variant->id, 'name' => $variant->name])->values())">Stock out</button>
+                                    <button class="stock-adjust-button stock-in-button" type="button" data-stock-direction="in" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-variants="{{ $product->variants->map(fn ($variant) => ['id' => $variant->id, 'name' => $variant->name])->values()->toJson() }}">Stock in</button>
+                                    <button class="stock-adjust-button stock-out-button" type="button" data-stock-direction="out" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-variants="{{ $product->variants->map(fn ($variant) => ['id' => $variant->id, 'name' => $variant->name])->values()->toJson() }}">Stock out</button>
                                     <a class="icon-action edit-action" href="{{ route('admin.products.edit', $product) }}" aria-label="Edit {{ $product->name }}" title="Edit product">
                                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
                                     </a>

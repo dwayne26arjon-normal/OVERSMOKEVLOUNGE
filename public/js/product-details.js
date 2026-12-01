@@ -171,9 +171,13 @@
         if (!imageUrl) return null;
 
         const parsedUrl = new URL(imageUrl, window.location.origin);
-        return parsedUrl.origin === window.location.origin && parsedUrl.pathname.startsWith('/storage/')
-            ? parsedUrl.href
-            : null;
+        const isLocalStorageImage = parsedUrl.origin === window.location.origin &&
+            parsedUrl.pathname.startsWith('/storage/');
+        const isCloudinaryImage = parsedUrl.protocol === 'https:' &&
+            parsedUrl.hostname === 'res.cloudinary.com' &&
+            !parsedUrl.username &&
+            !parsedUrl.password;
+        return isLocalStorageImage || isCloudinaryImage ? parsedUrl.href : null;
     }
 
     document.getElementById('decreaseQuantity').addEventListener('click', () => updateQuantity(quantity - 1));

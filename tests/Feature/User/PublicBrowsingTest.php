@@ -160,6 +160,30 @@ class PublicBrowsingTest extends TestCase
             ->assertSee('1 available');
     }
 
+    public function test_cart_uses_current_product_and_option_images_for_saved_items(): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::create([
+            'name' => 'Blue Pod',
+            'category' => 'Pod System',
+            'price' => 1200,
+            'stock' => 5,
+            'image_path' => 'products/default.png',
+            'is_active' => true,
+        ]);
+        $product->variants()->create([
+            'name' => 'Blue',
+            'stock' => 5,
+            'image_path' => 'products/variants/blue.png',
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('cart'))
+            ->assertOk()
+            ->assertSee(asset('storage/products/default.png'), false)
+            ->assertSee(asset('storage/products/variants/blue.png'), false);
+    }
+
     public function test_out_of_stock_options_remain_selectable_for_preview_but_cannot_be_purchased(): void
     {
         $product = Product::create([

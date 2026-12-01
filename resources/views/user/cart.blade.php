@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{{ asset('css/cart.css') }}?v={{ filemtime(public_path('css/cart.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/account-menu.css') }}?v={{ filemtime(public_path('css/account-menu.css')) }}">
 </head>
-<body data-user-id="{{ auth('web')->id() }}">
+<body data-user-id="{{ auth('web')->id() }}" data-product-images="{{ json_encode($productImages, JSON_UNESCAPED_SLASHES) }}">
     <div class="smoke"></div>
     <header class="topbar site-topbar">
         <a class="logo" href="{{ url('/home') }}">

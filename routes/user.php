@@ -6,6 +6,7 @@ use App\Http\Controllers\User\SupportChatController;
 use App\Http\Controllers\User\OrderController;
 use App\Http\Controllers\User\PasswordResetController;
 use App\Models\Product;
+use App\Services\ImageStorage;
 use App\Support\DeliveryAddress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -144,7 +145,24 @@ Route::get('/products/{id}', function (int $id) {
     return view('user.product-details', compact('product'));
 })->whereNumber('id')->name('products.show');
 
-Route::view('/cart', 'user.cart')->middleware(['auth:web', 'customer'])->name('cart');
+Route::get('/cart', function () {
+    $imageStorage = app(ImageStorage::class);
+    $productImages = Product::query()
+        ->where('is_active', true)
+        ->with('variants')
+        ->get()
+        ->mapWithKeys(fn (Product $product) => [
+            (string) $product->id => [
+                'image' => $imageStorage->url($product->image_path),
+                'variants' => $product->variants->mapWithKeys(fn ($variant) => [
+                    $variant->name => $imageStorage->url($variant->image_path) ?: $imageStorage->url($product->image_path),
+                ])->all(),
+            ],
+        ])
+        ->all();
+
+    return view('user.cart', compact('productImages'));
+})->middleware(['auth:web', 'customer'])->name('cart');
 Route::view('/checkout', 'user.checkout')->middleware(['auth:web', 'customer'])->name('checkout');
 Route::middleware(['auth:web', 'customer'])->group(function () {
     Route::get('/support-chat', [SupportChatController::class, 'index'])->name('support-chat.index');

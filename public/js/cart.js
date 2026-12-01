@@ -11,6 +11,7 @@
     const removedCartKey = `oversmoke-removed-cart-user-${userId}`;
     const checkoutItemsKey = `oversmoke-checkout-items-user-${userId}`;
     const checkoutSourceKey = `oversmoke-checkout-source-user-${userId}`;
+    const productImages = JSON.parse(document.body.dataset.productImages || '{}');
     let items = JSON.parse(localStorage.getItem(cartKey) || '[]');
     let removedItems = JSON.parse(localStorage.getItem(removedCartKey) || '[]');
     const selected = new Set(items.map((item, index) => index));
@@ -23,6 +24,23 @@
         localStorage.setItem(removedCartKey, JSON.stringify(removedItems));
     }
 
+    function refreshProductImages(cartItems) {
+        let changed = false;
+
+        cartItems.forEach(item => {
+            const product = productImages[item.id];
+            if (!product) return;
+
+            const image = (item.color && product.variants[item.color]) || product.image || item.image;
+            if (image !== item.image) {
+                item.image = image;
+                changed = true;
+            }
+        });
+
+        return changed;
+    }
+
     function updateBadge() {
         document.getElementById('cartCount').textContent = items.length;
     }
@@ -32,9 +50,13 @@
 
         try {
             const parsedUrl = new URL(imageUrl, window.location.origin);
-            return parsedUrl.origin === window.location.origin && parsedUrl.pathname.startsWith('/storage/')
-                ? parsedUrl.href
-                : null;
+            const isLocalStorageImage = parsedUrl.origin === window.location.origin &&
+                parsedUrl.pathname.startsWith('/storage/');
+            const isCloudinaryImage = parsedUrl.protocol === 'https:' &&
+                parsedUrl.hostname === 'res.cloudinary.com' &&
+                !parsedUrl.username &&
+                !parsedUrl.password;
+            return isLocalStorageImage || isCloudinaryImage ? parsedUrl.href : null;
         } catch {
             return null;
         }
@@ -251,15 +273,19 @@
     window.addEventListener('storage', event => {
         if (event.key === cartKey) {
             items = JSON.parse(event.newValue || '[]');
+            if (refreshProductImages(items)) saveCart();
             selected.clear();
             items.forEach((item, itemIndex) => selected.add(itemIndex));
             render();
         }
         if (event.key === removedCartKey) {
             removedItems = JSON.parse(event.newValue || '[]');
+            if (refreshProductImages(removedItems)) saveRemovedItems();
             renderRemovedItems();
         }
     });
 
+    if (refreshProductImages(items)) saveCart();
+    if (refreshProductImages(removedItems)) saveRemovedItems();
     render();
 })();

@@ -283,7 +283,7 @@
             .current-stock { width: auto; }
             .inventory-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
             .inventory-stock-actions { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-            .inventory-secondary-actions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: 8px; }
+            .inventory-secondary-actions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: 4px; }
             .stock-adjust-button { width: 100%; min-height: 44px; padding: 0 10px; font-size: 11px; }
             .icon-action { width: 40px; height: 40px; }
         }

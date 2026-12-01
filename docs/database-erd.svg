@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 1680 1188" role="img" aria-labelledby="title description">
+  <title id="title">Oversmoke V Lounge database entity relationship diagram</title>
+  <desc id="description">A print-ready A3 landscape ERD for the store catalog, orders, refunds, customer support, notifications, and admin activity.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #172033; }
+    .page { fill: #ffffff; }
+    .title { font-size: 30px; font-weight: 700; }
+    .subtitle { font-size: 15px; fill: #475569; }
+    .section { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; fill: #475569; }
+    .entity { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; rx: 9; }
+    .header { rx: 8; }
+    .header-user { fill: #dbeafe; }
+    .header-commerce { fill: #ede9fe; }
+    .header-catalog { fill: #dcfce7; }
+    .header-service { fill: #fef3c7; }
+    .header-audit { fill: #ffe4e6; }
+    .table-name { font-size: 17px; font-weight: 700; }
+    .field { font-size: 13px; }
+    .pk { fill: #7c3aed; font-weight: 700; }
+    .fk { fill: #0369a1; font-weight: 700; }
+    .key { font-size: 11px; fill: #475569; }
+    .connector { fill: none; stroke: #475569; stroke-width: 2; }
+    .connector-dashed { fill: none; stroke: #64748b; stroke-width: 2; stroke-dasharray: 6 5; }
+    .relation-label { font-size: 11px; font-weight: 700; fill: #334155; }
+    .edge-cardinality { font-size: 11px; font-weight: 700; fill: #0f172a; }
+    .note { font-size: 12px; fill: #334155; }
+    .footer { font-size: 11px; fill: #475569; }
+  </style>
+
+  <rect class="page" width="1680" height="1188"/>
+  <text class="title" x="48" y="52">OVERSMOKE V LOUNGE — DATABASE ERD</text>
+  <text class="subtitle" x="48" y="80">Core business tables · schema represented from the project migrations · print at A3 landscape, fit to page</text>
+  <text class="section" x="48" y="125">ACCOUNTS &amp; ORDERS</text>
+  <text class="section" x="1240" y="125">PRODUCT CATALOG</text>
+
+  <!-- Relationship lines are behind the tables. -->
+  <path class="connector" d="M380 300 H440"/>
+  <text class="edge-cardinality" x="382" y="291">1</text>
+  <text class="edge-cardinality" x="420" y="291">0..*</text>
+  <path class="connector" d="M780 300 H840"/>
+  <text class="edge-cardinality" x="782" y="291">1</text>
+  <text class="edge-cardinality" x="818" y="291">0..*</text>
+  <path class="connector" d="M1240 345 H1180"/>
+  <text class="edge-cardinality" x="1183" y="337">0..1</text>
+  <text class="edge-cardinality" x="1220" y="337">1</text>
+  <text class="relation-label" x="1192" y="362">product_id</text>
+
+  <path class="connector" d="M1410 420 V500"/>
+  <text class="edge-cardinality" x="1418" y="437">1</text>
+  <text class="edge-cardinality" x="1418" y="493">0..*</text>
+  <path class="connector" d="M610 420 V500"/>
+  <text class="edge-cardinality" x="618" y="437">1</text>
+  <text class="edge-cardinality" x="618" y="493">0..1</text>
+  <path class="connector" d="M610 780 V850"/>
+  <text class="edge-cardinality" x="618" y="798">1</text>
+  <text class="edge-cardinality" x="618" y="842">0..*</text>
+
+  <path class="connector" d="M380 390 H405 V635 H440"/>
+  <text class="relation-label" x="383" y="515" transform="rotate(90 383 515)">user_id / reviewed_by / completed_by</text>
+
+  <path class="connector" d="M210 420 V500"/>
+  <text class="edge-cardinality" x="218" y="438">1</text>
+  <text class="edge-cardinality" x="218" y="493">0..1</text>
+  <path class="connector" d="M380 600 H400 V795 H1410 V750"/>
+  <text class="edge-cardinality" x="386" y="592">1</text>
+  <text class="edge-cardinality" x="1418" y="745">0..*</text>
+  <text class="relation-label" x="770" y="789">conversation_id</text>
+
+  <path class="connector-dashed" d="M210 170 V145 H1640 V625 H1580"/>
+  <text class="relation-label" x="880" y="139">sender_id (optional)</text>
+  <path class="connector-dashed" d="M40 390 H18 V945 H40"/>
+  <text class="relation-label" x="24" y="710" transform="rotate(90 24 710)">notifiable (polymorphic)</text>
+
+  <path class="connector" d="M40 390 H20 V820 H1000 V850"/>
+  <text class="relation-label" x="556" y="814">user_id (optional)</text>
+  <path class="connector" d="M1580 310 H1650 V830 H1010 V850"/>
+  <text class="relation-label" x="1265" y="824">product_id (optional)</text>
+
+  <!-- users -->
+  <g>
+    <rect class="entity" x="40" y="170" width="340" height="250"/>
+    <rect class="header header-user" x="40" y="170" width="340" height="40"/>
+    <text class="table-name" x="56" y="196">users</text>
+    <text class="field" x="56" y="234"><tspan class="pk">PK</tspan><tspan>  id</tspan></text>
+    <text class="field" x="56" y="256">name, email (unique)</text>
+    <text class="field" x="56" y="278">phone, address</text>
+    <text class="field" x="56" y="300">street, barangay, city, province</text>
+    <text class="field" x="56" y="322">postal_code</text>
+    <text class="field" x="56" y="344">is_admin, is_staff</text>
+    <text class="field" x="56" y="366">order_notifications_enabled</text>
+    <text class="field" x="56" y="388">created_at, updated_at</text>
+  </g>
+
+  <!-- orders -->
+  <g>
+    <rect class="entity" x="440" y="170" width="340" height="250"/>
+    <rect class="header header-commerce" x="440" y="170" width="340" height="40"/>
+    <text class="table-name" x="456" y="196">orders</text>
+    <text class="field" x="456" y="234"><tspan class="pk">PK</tspan><tspan>  id</tspan></text>
+    <text class="field" x="456" y="256"><tspan class="fk">FK</tspan><tspan>  user_id (nullable)</tspan></text>
+    <text class="field" x="456" y="278">customer_name, email, phone</text>
+    <text class="field" x="456" y="300">delivery_address</text>
+    <text class="field" x="456" y="322">payment_method, status</text>
+    <text class="field" x="456" y="344">subtotal, shipping_fee, total</text>
+    <text class="field" x="456" y="366">created_at, updated_at</text>
+  </g>
+
+  <!-- order_items -->
+  <g>
+    <rect class="entity" x="840" y="170" width="340" height="250"/>
+    <rect class="header header-commerce" x="840" y="170" width="340" height="40"/>
+    <text class="table-name" x="856" y="196">order_items</text>
+    <text class="field" x="856" y="234"><tspan class="pk">PK</tspan><tspan>  id</tspan></text>
+    <text class="field" x="856" y="256"><tspan class="fk">FK</tspan><tspan>  order_id</tspan></text>
+    <text class="field" x="856" y="278"><tspan class="fk">FK</tspan><tspan>  product_id (nullable)</tspan></text>
+    <text class="field" x="856" y="300">product_name, brand, category</text>
+    <text class="field" x="856" y="322">image_path, color</text>
+    <text class="field" x="856" y="344">quantity, unit_price</text>
+    <text class="field" x="856" y="366">created_at, updated_at</text>
+    <text class="key" x="856" y="398">Product details are stored as an order-time snapshot.</text>
+  </g>
+
+  <!-- products -->
+  <g>
+    <rect class="entity" x="1240" y="170" width="340" height="250"/>
+    <rect class="header header-catalog" x="1240" y="170" width="340" height="40"/>
+    <text class="table-name" x="1256" y="196">products</text>
+    <text class="field" x="1256" y="234"><tspan class="pk">PK</tspan><tspan>  id</tspan></text>
+    <text class="field" x="1256" y="256">name, brand, category</text>
+    <text class="field" x="1256" y="278">description, price, stock</text>
+    <text class="field" x="1256" y="300">image_path, featured_image_path</text>
+    <text class="field" x="1256" y="322">is_active, is_featured</text>
+    <text class="field" x="1256" y="344">is_hot, is_best_seller</text>
+    <text class="field" x="1256" y="366">created_at, updated_at</text>
+  </g>
+
+  <!-- support_chat_conversations -->
+  <g>
+    <rect class="entity" x="40" y="500" width="340" height="155"/>
+    <rect class="header header-service" x="40" y="500" width="340" height="40"/>
+    <text class="table-name" x="56" y="526">support_chat_conversations</text>
+    <text class="field" x="56" y="564"><tspan class="pk">PK</tspan><tspan>  id</tspan></text>
+    <text class="field" x="56" y="586"><tspan class="fk">FK</tspan><tspan>  user_id (unique)</tspan></text>
+    <text class="field" x="56" y="608">created_at, updated_at</text>
+  </g>
+
+  <!-- refund_requests -->
+  <g>
+    <rect class="entity" x="440" y="500" width="340" height="280"/>
+    <rect class="header header-commerce" x="440" y="500" width="340" height="40"/>
+    <text class="table-name" x="456" y="526">refund_requests</text>
+    <text class="field" x="456" y="564"><tspan class="pk">PK</tspan><tspan>  id</tspan></text>
+    <text class="field" x="456" y="586"><tspan class="fk">FK</tspan><tspan>  order_id (unique)</tspan></text>
+    <text class="field" x="456" y="608"><tspan class="fk">FK</tspan><tspan>  user_id</tspan></text>
+    <text class="field" x="456" y="630"><tspan class="fk">FK</tspan><tspan>  reviewed_by (nullable)</tspan></text>
+    <text class="field" x="456" y="652"><tspan class="fk">FK</tspan><tspan>  completed_by (nullable)</tspan></text>
+    <text class="field" x="456" y="674">status, description, admin_note</text>
+    <text class="field" x="456" y="696">approved_amount, refund_method</text>
+    <text class="field" x="456" y="718">reviewed_at, completed_at</text>
+    <text class="field" x="456" y="740">created_at, updated_at</text>
+  </g>
+
+  <!-- product_variants -->
+  <g>
+    <rect class="entity" x="840" y="500" width="340" height="170"/>
+    <rect class="header header-catalog" x="840" y="500" width="340" height="40"/>
+    <text class="table-name" x="856" y="526">product_variants</text>
+    <text class="field" x="856" y="564"><tspan class="pk">PK</tspan><tspan>  id</tspan></text>
+    <text class="field" x="856" y="586"><tspan class="fk">FK</tspan><tspan>  product_id</tspan></text>
+    <text class="field" x="856" y="608">name (unique per product)</text>
+    <text class="field" x="856" y="630">stock, image_path</text>
+    <text class="field" x="856" y="652">created_at, updated_at</text>
+  </g>
+
+  <!-- support_chat_messages -->
+  <g>
+    <rect class="entity" x="1240" y="500" width="340" height="250"/>
+    <rect class="header header-service" x="1240" y="500" width="340" height="40"/>
+    <text class="table-name" x="1256" y="526">support_chat_messages</text>
+    <text class="field" x="1256" y="564"><tspan class="pk">PK</tspan><tspan>  id</tspan></text>
+    <text class="field" x="1256" y="586"><tspan class="fk">FK</tspan><tspan>  conversation_id</tspan></text>
+    <text class="field" x="1256" y="608"><tspan class="fk">FK</tspan><tspan>  sender_id (nullable)</tspan></text>
+    <text class="field" x="1256" y="630">sender_role, sender_name</text>
+    <text class="field" x="1256" y="652">message, read_at</text>
+    <text class="field" x="1256" y="674">created_at, updated_at</text>
+  </g>
+
+  <!-- notifications -->
+  <g>
+    <rect class="entity" x="40" y="850" width="340" height="185"/>
+    <rect class="header header-service" x="40" y="850" width="340" height="40"/>
+    <text class="table-name" x="56" y="876">notifications</text>
+    <text class="field" x="56" y="914"><tspan class="pk">PK</tspan><tspan>  id (UUID)</tspan></text>
+    <text class="field" x="56" y="936">notifiable_type, notifiable_id</text>
+    <text class="field" x="56" y="958">type, data</text>
+    <text class="field" x="56" y="980">read_at, timestamps</text>
+    <text class="key" x="56" y="1014">Polymorphic target; no regular FK constraint.</text>
+  </g>
+
+  <!-- refund_evidences -->
+  <g>
+    <rect class="entity" x="440" y="850" width="340" height="185"/>
+    <rect class="header header-commerce" x="440" y="850" width="340" height="40"/>
+    <text class="table-name" x="456" y="876">refund_evidences</text>
+    <text class="field" x="456" y="914"><tspan class="pk">PK</tspan><tspan>  id</tspan></text>
+    <text class="field" x="456" y="936"><tspan class="fk">FK</tspan><tspan>  refund_request_id</tspan></text>
+    <text class="field" x="456" y="958">purpose, disk, path (unique)</text>
+    <text class="field" x="456" y="980">original_name, mime_type, size</text>
+    <text class="field" x="456" y="1002">created_at, updated_at</text>
+  </g>
+
+  <!-- admin_activity_logs -->
+  <g>
+    <rect class="entity" x="840" y="850" width="340" height="220"/>
+    <rect class="header header-audit" x="840" y="850" width="340" height="40"/>
+    <text class="table-name" x="856" y="876">admin_activity_logs</text>
+    <text class="field" x="856" y="914"><tspan class="pk">PK</tspan><tspan>  id</tspan></text>
+    <text class="field" x="856" y="936"><tspan class="fk">FK</tspan><tspan>  user_id (nullable)</tspan></text>
+    <text class="field" x="856" y="958"><tspan class="fk">FK</tspan><tspan>  product_id (nullable)</tspan></text>
+    <text class="field" x="856" y="980">user_name, product_name, action</text>
+    <text class="field" x="856" y="1002">details, reason</text>
+    <text class="field" x="856" y="1024">created_at, updated_at</text>
+  </g>
+
+  <line x1="48" y1="1100" x2="1632" y2="1100" stroke="#cbd5e1" stroke-width="1"/>
+  <text class="note" x="48" y="1124">KEY: PK = primary key · FK = foreign key · 1 / 0..1 / 0..* = relationship counts. Nullable FKs are optional.</text>
+  <text class="footer" x="48" y="1147">Only core application tables are shown. Laravel infrastructure tables (sessions, cache, jobs, password resets, migrations) are intentionally omitted.</text>
+  <text class="footer" x="48" y="1168">Variant choice is saved as order_items.color; order history keeps a product snapshot even if the catalog item is later changed or removed.</text>
+</svg>

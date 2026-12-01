@@ -1,0 +1,112 @@
+<mxfile host="app.diagrams.net" modified="2026-12-01T05:56:00.000Z" agent="Copilot" version="24.7.17" type="device">
+  <diagram id="oversmoke-erd" name="Database ERD">
+    <mxGraphModel dx="1680" dy="1188" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="1188" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="OVERSMOKE V LOUNGE — DATABASE ERD" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;strokeColor=none;fillColor=none;fontColor=#172033;fontSize=26;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="48" y="28" width="900" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Core application tables | A3 landscape | PK = primary key | FK = foreign key | 1, 0..1, 0..* = relationship counts" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;strokeColor=none;fillColor=none;fontColor=#475569;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="48" y="72" width="1200" height="28" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="users" value="&lt;table border=&quot;0&quot; cellpadding=&quot;5&quot; cellspacing=&quot;0&quot; style=&quot;width:100%;font-family:Arial;font-size:13px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background-color:#dbeafe;font-size:16px;font-weight:bold&quot;&gt;users&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id&lt;br/&gt;name, email (unique)&lt;br/&gt;phone, address&lt;br/&gt;street, barangay, city, province&lt;br/&gt;postal_code&lt;br/&gt;is_admin, is_staff&lt;br/&gt;order_notifications_enabled&lt;br/&gt;created_at, updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;strokeColor=#94a3b8;fillColor=#ffffff;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="40" y="170" width="340" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="orders" value="&lt;table border=&quot;0&quot; cellpadding=&quot;5&quot; cellspacing=&quot;0&quot; style=&quot;width:100%;font-family:Arial;font-size:13px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background-color:#ede9fe;font-size:16px;font-weight:bold&quot;&gt;orders&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; user_id (nullable)&lt;br/&gt;customer_name, email, phone&lt;br/&gt;delivery_address&lt;br/&gt;payment_method, status&lt;br/&gt;subtotal, shipping_fee, total&lt;br/&gt;created_at, updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;strokeColor=#94a3b8;fillColor=#ffffff;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="440" y="170" width="340" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="order_items" value="&lt;table border=&quot;0&quot; cellpadding=&quot;5&quot; cellspacing=&quot;0&quot; style=&quot;width:100%;font-family:Arial;font-size:13px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background-color:#ede9fe;font-size:16px;font-weight:bold&quot;&gt;order_items&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; order_id&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; product_id (nullable)&lt;br/&gt;product_name, brand, category&lt;br/&gt;image_path, color&lt;br/&gt;quantity, unit_price&lt;br/&gt;created_at, updated_at&lt;br/&gt;&lt;i&gt;Product details are stored as an order-time snapshot.&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;strokeColor=#94a3b8;fillColor=#ffffff;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="840" y="170" width="340" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="products" value="&lt;table border=&quot;0&quot; cellpadding=&quot;5&quot; cellspacing=&quot;0&quot; style=&quot;width:100%;font-family:Arial;font-size:13px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background-color:#dcfce7;font-size:16px;font-weight:bold&quot;&gt;products&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id&lt;br/&gt;name, brand, category&lt;br/&gt;description, price, stock&lt;br/&gt;image_path, featured_image_path&lt;br/&gt;is_active, is_featured&lt;br/&gt;is_hot, is_best_seller&lt;br/&gt;created_at, updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;strokeColor=#94a3b8;fillColor=#ffffff;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="170" width="340" height="250" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="support_chat_conversations" value="&lt;table border=&quot;0&quot; cellpadding=&quot;5&quot; cellspacing=&quot;0&quot; style=&quot;width:100%;font-family:Arial;font-size:13px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background-color:#fef3c7;font-size:16px;font-weight:bold&quot;&gt;support_chat_conversations&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; user_id (unique)&lt;br/&gt;created_at, updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;strokeColor=#94a3b8;fillColor=#ffffff;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="340" height="155" as="geometry"/>
+        </mxCell>
+        <mxCell id="refund_requests" value="&lt;table border=&quot;0&quot; cellpadding=&quot;5&quot; cellspacing=&quot;0&quot; style=&quot;width:100%;font-family:Arial;font-size:13px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background-color:#ede9fe;font-size:16px;font-weight:bold&quot;&gt;refund_requests&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; order_id (unique)&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; user_id&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; reviewed_by (nullable)&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; completed_by (nullable)&lt;br/&gt;status, description, admin_note&lt;br/&gt;approved_amount, refund_method&lt;br/&gt;reviewed_at, completed_at&lt;br/&gt;created_at, updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;strokeColor=#94a3b8;fillColor=#ffffff;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="440" y="500" width="340" height="280" as="geometry"/>
+        </mxCell>
+        <mxCell id="product_variants" value="&lt;table border=&quot;0&quot; cellpadding=&quot;5&quot; cellspacing=&quot;0&quot; style=&quot;width:100%;font-family:Arial;font-size:13px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background-color:#dcfce7;font-size:16px;font-weight:bold&quot;&gt;product_variants&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; product_id&lt;br/&gt;name (unique per product)&lt;br/&gt;stock, image_path&lt;br/&gt;created_at, updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;strokeColor=#94a3b8;fillColor=#ffffff;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="840" y="500" width="340" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="support_chat_messages" value="&lt;table border=&quot;0&quot; cellpadding=&quot;5&quot; cellspacing=&quot;0&quot; style=&quot;width:100%;font-family:Arial;font-size:13px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background-color:#fef3c7;font-size:16px;font-weight:bold&quot;&gt;support_chat_messages&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; conversation_id&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; sender_id (nullable)&lt;br/&gt;sender_role, sender_name&lt;br/&gt;message, read_at&lt;br/&gt;created_at, updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;strokeColor=#94a3b8;fillColor=#ffffff;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="500" width="340" height="250" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="notifications" value="&lt;table border=&quot;0&quot; cellpadding=&quot;5&quot; cellspacing=&quot;0&quot; style=&quot;width:100%;font-family:Arial;font-size:13px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background-color:#fef3c7;font-size:16px;font-weight:bold&quot;&gt;notifications&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id (UUID)&lt;br/&gt;notifiable_type, notifiable_id&lt;br/&gt;type, data&lt;br/&gt;read_at, timestamps&lt;br/&gt;&lt;i&gt;Polymorphic target; no regular FK constraint.&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;strokeColor=#94a3b8;fillColor=#ffffff;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="40" y="850" width="340" height="185" as="geometry"/>
+        </mxCell>
+        <mxCell id="refund_evidences" value="&lt;table border=&quot;0&quot; cellpadding=&quot;5&quot; cellspacing=&quot;0&quot; style=&quot;width:100%;font-family:Arial;font-size:13px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background-color:#ede9fe;font-size:16px;font-weight:bold&quot;&gt;refund_evidences&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; refund_request_id&lt;br/&gt;purpose, disk, path (unique)&lt;br/&gt;original_name, mime_type, size&lt;br/&gt;created_at, updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;strokeColor=#94a3b8;fillColor=#ffffff;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="440" y="850" width="340" height="185" as="geometry"/>
+        </mxCell>
+        <mxCell id="admin_activity_logs" value="&lt;table border=&quot;0&quot; cellpadding=&quot;5&quot; cellspacing=&quot;0&quot; style=&quot;width:100%;font-family:Arial;font-size:13px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background-color:#ffe4e6;font-size:16px;font-weight:bold&quot;&gt;admin_activity_logs&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;PK&lt;/b&gt; id&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; user_id (nullable)&lt;br/&gt;&lt;b&gt;FK&lt;/b&gt; product_id (nullable)&lt;br/&gt;user_name, product_name, action&lt;br/&gt;details, reason&lt;br/&gt;created_at, updated_at&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=0;strokeColor=#94a3b8;fillColor=#ffffff;fontColor=#172033;" vertex="1" parent="1">
+          <mxGeometry x="840" y="850" width="340" height="220" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="edge_user_orders" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.52;exitDx=0;exitDy=0;entryX=0;entryY=0.52;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="orders">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_order_items" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.52;exitDx=0;exitDy=0;entryX=0;entryY=0.52;entryDx=0;entryDy=0;" edge="1" parent="1" source="orders" target="order_items">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_item_product" value="product: 1, item: 0..1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;fontColor=#0f172a;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.70;exitDx=0;exitDy=0;entryX=1;entryY=0.70;entryDx=0;entryDy=0;" edge="1" parent="1" source="products" target="order_items">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_product_variants" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="products" target="product_variants">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_order_refund" value="1 : 0..1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="orders" target="refund_requests">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_user_refund" value="user/staff roles: 1 to 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;fontColor=#0f172a;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.48;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="refund_requests">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="405" y="390"/><mxPoint x="405" y="635"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_refund_evidence" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="refund_requests" target="refund_evidences">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_user_conversation" value="1 : 0..1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="support_chat_conversations">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_conversation_messages" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.65;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="support_chat_conversations" target="support_chat_messages">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="400" y="600"/><mxPoint x="400" y="795"/><mxPoint x="1410" y="795"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_user_chat_sender" value="sender_id (optional)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;dashed=1;fontColor=#0f172a;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="support_chat_messages">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="210" y="145"/><mxPoint x="1640" y="145"/><mxPoint x="1640" y="625"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_user_notifications" value="notifiable (polymorphic)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;dashed=1;fontColor=#0f172a;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.88;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="notifications">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="18" y="390"/><mxPoint x="18" y="945"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_user_activity" value="user_id (nullable)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;fontColor=#0f172a;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.88;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="admin_activity_logs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="20" y="390"/><mxPoint x="20" y="820"/><mxPoint x="1010" y="820"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_product_activity" value="product_id (nullable)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;fontColor=#0f172a;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.56;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="products" target="admin_activity_logs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1650" y="310"/><mxPoint x="1650" y="830"/><mxPoint x="1010" y="830"/></Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="footer1" value="Only core application tables are shown. Laravel infrastructure tables (sessions, cache, jobs, password resets, migrations) are intentionally omitted." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;strokeColor=none;fillColor=none;fontColor=#475569;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="48" y="1100" width="1450" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="footer2" value="Order items preserve a product snapshot; product_id is optional. Variant selection is recorded as order_items.color rather than a direct product_variants foreign key." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;strokeColor=none;fillColor=none;fontColor=#475569;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="48" y="1124" width="1550" height="28" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

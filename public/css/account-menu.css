@@ -237,6 +237,26 @@
 .user-notification-list {
     max-height: 280px;
     overflow-y: auto;
+    scrollbar-color: #777 #101018;
+    scrollbar-width: thin;
+}
+
+.user-notification-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.user-notification-list::-webkit-scrollbar-track {
+    background: #101018;
+}
+
+.user-notification-list::-webkit-scrollbar-thumb {
+    border: 2px solid #101018;
+    border-radius: 999px;
+    background: #777;
+}
+
+.user-notification-list::-webkit-scrollbar-thumb:hover {
+    background: #999;
 }
 
 .user-notification-item {

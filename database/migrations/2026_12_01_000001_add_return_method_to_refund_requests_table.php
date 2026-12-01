@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasColumn('refund_requests', 'refund_method')) {
+            return;
+        }
+
         Schema::table('refund_requests', function (Blueprint $table) {
             $table->string('refund_method', 500)->nullable()->after('approved_amount');
         });

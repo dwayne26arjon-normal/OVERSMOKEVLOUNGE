@@ -85,7 +85,7 @@
                     <tbody>
                     @foreach ($products as $product)
                         <tr>
-                            <td>
+                            <td data-label="Product">
                                 <div class="product-cell">
                                     <span class="product-thumb">
                                         @if ($product->image_path)
@@ -100,27 +100,31 @@
                                     </span>
                                 </div>
                             </td>
-                            <td>{{ $product->category }}</td>
-                            <td class="current-stock">{{ number_format($product->stock) }}</td>
-                            <td>
+                            <td data-label="Category">{{ $product->category }}</td>
+                            <td class="current-stock" data-label="Current stock">{{ number_format($product->stock) }}</td>
+                            <td data-label="Status">
                                 <span class="stock-status {{ $product->stock === 0 ? 'status-empty' : ($product->stock <= 10 ? 'status-low' : 'status-good') }}">
                                     {{ $product->stock === 0 ? 'Out of stock' : ($product->stock <= 10 ? 'Low stock' : 'In stock') }}
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Actions">
                                 <div class="inventory-actions">
-                                    <button class="stock-adjust-button stock-in-button" type="button" data-stock-direction="in" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-variants="{{ $product->variants->map(fn ($variant) => ['id' => $variant->id, 'name' => $variant->name])->values()->toJson() }}">Stock in</button>
-                                    <button class="stock-adjust-button stock-out-button" type="button" data-stock-direction="out" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-variants="{{ $product->variants->map(fn ($variant) => ['id' => $variant->id, 'name' => $variant->name])->values()->toJson() }}">Stock out</button>
-                                    <a class="icon-action edit-action" href="{{ route('admin.products.edit', $product) }}" aria-label="Edit {{ $product->name }}" title="Edit product">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
-                                    </a>
-                                    <form id="delete-inventory-product-{{ $product->id }}" method="POST" action="{{ route('admin.products.destroy', $product) }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="icon-action delete-action" type="button" data-inventory-delete-form="delete-inventory-product-{{ $product->id }}" data-product-name="{{ $product->name }}" aria-label="Delete {{ $product->name }}" title="Delete product">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
-                                        </button>
-                                    </form>
+                                    <div class="inventory-stock-actions">
+                                        <button class="stock-adjust-button stock-in-button" type="button" data-stock-direction="in" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-variants="{{ $product->variants->map(fn ($variant) => ['id' => $variant->id, 'name' => $variant->name])->values()->toJson() }}">Stock in</button>
+                                        <button class="stock-adjust-button stock-out-button" type="button" data-stock-direction="out" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-product-variants="{{ $product->variants->map(fn ($variant) => ['id' => $variant->id, 'name' => $variant->name])->values()->toJson() }}">Stock out</button>
+                                    </div>
+                                    <div class="inventory-secondary-actions">
+                                        <a class="icon-action edit-action" href="{{ route('admin.products.edit', $product) }}" aria-label="Edit {{ $product->name }}" title="Edit product">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+                                        </a>
+                                        <form id="delete-inventory-product-{{ $product->id }}" method="POST" action="{{ route('admin.products.destroy', $product) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="icon-action delete-action" type="button" data-inventory-delete-form="delete-inventory-product-{{ $product->id }}" data-product-name="{{ $product->name }}" aria-label="Delete {{ $product->name }}" title="Delete product">
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </div>
                             </td>
                         </tr>
@@ -167,6 +171,16 @@
                 <button class="secondary-button" type="submit">Cancel</button>
             </form>
             <button class="delete-confirm-button" id="confirmInventoryDelete" type="button">Delete product</button>
+        </div>
+    </dialog>
+
+    <dialog class="delete-confirm-dialog stock-confirm-dialog" id="stockConfirmDialog" aria-labelledby="stockConfirmTitle" aria-describedby="stockConfirmMessage">
+        <div class="delete-dialog-icon" aria-hidden="true">?</div>
+        <h2 id="stockConfirmTitle">Confirm stock adjustment?</h2>
+        <p id="stockConfirmMessage"></p>
+        <div class="delete-dialog-actions">
+            <button class="secondary-button" id="cancelStockConfirmation" type="button">Go back</button>
+            <button class="stock-confirm-button" id="confirmStockAdjustment" type="button">Confirm stock change</button>
         </div>
     </dialog>
 @endsection
@@ -238,6 +252,7 @@
         .edit-action { color: #aaa4b2; }
         .delete-action { color: #fb4258; }
         .inventory-footer { display: flex; min-height: 34px; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 11px; border-top: 1px solid #26212f; color: #797382; font-size: 8px; }
+        .inventory-stock-actions, .inventory-secondary-actions { display: contents; }
         .delete-confirm-dialog { width: min(390px, calc(100vw - 32px)); padding: 24px; border: 1px solid #393044; border-radius: 12px; background: #17141f; color: #f4f1ff; box-shadow: 0 22px 70px rgba(0,0,0,.55); }
         .delete-confirm-dialog::backdrop { background: rgba(5,4,8,.72); backdrop-filter: blur(3px); }
         .delete-dialog-icon { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(255,120,136,.3); border-radius: 50%; background: rgba(151,34,52,.15); color: #ff7888; font-size: 20px; font-weight: 700; }
@@ -247,7 +262,31 @@
         .delete-dialog-actions form { margin: 0; }
         .delete-confirm-button { min-height: 32px; padding: 0 12px; border: 1px solid #9a3445; border-radius: 6px; background: #8d293a; color: #fff; font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
         .delete-confirm-button:hover { background: #a83246; }
+        .stock-confirm-dialog .delete-dialog-icon { border-color: rgba(165,130,255,.3); background: rgba(112,69,235,.12); color: #c4b1ff; }
+        .stock-confirm-button { min-height: 32px; padding: 0 12px; border: 1px solid #6b43db; border-radius: 6px; background: #6034db; color: #fff; font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
+        .stock-confirm-button:hover { background: #7044e8; }
         @media (max-width: 760px) { .inventory-filters { flex-wrap: wrap; }.search-field { flex-basis: 100%; }.inventory-filters select { flex: 1; }.inventory-stats { gap: 7px; } }
+        @media (max-width: 680px) {
+            .inventory-table { display: block; min-width: 0; white-space: normal; }
+            .inventory-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+            .inventory-table tbody { display: grid; gap: 9px; padding: 10px; }
+            .inventory-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; border: 1px solid #302a3b; border-radius: 8px; background: #13111a; }
+            .inventory-table tbody tr:hover { background: #17141f; }
+            .inventory-table td { display: block; min-width: 0; padding: 0; border: 0; white-space: normal; }
+            .inventory-table td::before { display: block; margin-bottom: 5px; color: #807a89; content: attr(data-label); font-size: 9px; font-weight: 600; }
+            .inventory-table td:first-child, .inventory-table td:last-child { grid-column: 1 / -1; }
+            .inventory-table td:first-child::before { content: none; }
+            .inventory-table .product-cell { gap: 10px; }
+            .inventory-table .product-thumb { width: 42px; height: 42px; flex-basis: 42px; }
+            .inventory-table .product-name { font-size: 12px; }
+            .inventory-table .product-meta { font-size: 10px; }
+            .current-stock { width: auto; }
+            .inventory-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+            .inventory-stock-actions { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+            .inventory-secondary-actions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: 8px; }
+            .stock-adjust-button { width: 100%; min-height: 44px; padding: 0 10px; font-size: 11px; }
+            .icon-action { width: 40px; height: 40px; }
+        }
         @media (max-width: 420px) { .inventory-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }.inventory-footer { align-items: flex-start; flex-direction: column; padding: 8px 10px; } }
     </style>
 @endpush
@@ -279,6 +318,11 @@
         const stockAdjustOption = document.getElementById('stockAdjustOption');
         const stockAdjustDirection = document.getElementById('stockAdjustDirection');
         const submitStockAdjust = document.getElementById('submitStockAdjust');
+        const stockConfirmDialog = document.getElementById('stockConfirmDialog');
+        const stockConfirmMessage = document.getElementById('stockConfirmMessage');
+        const stockConfirmTitle = document.getElementById('stockConfirmTitle');
+        const confirmStockAdjustment = document.getElementById('confirmStockAdjustment');
+        let stockAdjustmentConfirmed = false;
 
         document.querySelectorAll('[data-stock-direction]').forEach(button => {
             button.addEventListener('click', () => {
@@ -306,6 +350,36 @@
         document.getElementById('cancelStockAdjust').addEventListener('click', () => stockAdjustDialog.close());
         stockAdjustDialog.addEventListener('click', event => {
             if (event.target === stockAdjustDialog) stockAdjustDialog.close();
+        });
+
+        stockAdjustForm.addEventListener('submit', event => {
+            if (stockAdjustmentConfirmed) {
+                stockAdjustmentConfirmed = false;
+                return;
+            }
+
+            event.preventDefault();
+            const direction = stockAdjustDirection.value;
+            const quantity = document.getElementById('stockAdjustQuantity').value;
+            const productName = document.getElementById('stockAdjustProduct').textContent;
+            const optionName = stockAdjustOption.disabled ? '' : ` (${stockAdjustOption.selectedOptions[0]?.textContent})`;
+            const isStockIn = direction === 'in';
+            const adjustment = isStockIn ? 'add' : 'remove';
+
+            stockConfirmTitle.textContent = isStockIn ? 'Confirm stock in?' : 'Confirm stock out?';
+            stockConfirmMessage.textContent = `This will ${adjustment} ${quantity} unit${quantity === '1' ? '' : 's'} ${isStockIn ? 'to' : 'from'} ${productName}${optionName}.`;
+            confirmStockAdjustment.textContent = isStockIn ? 'Confirm stock in' : 'Confirm stock out';
+            stockConfirmDialog.showModal();
+        });
+
+        document.getElementById('cancelStockConfirmation').addEventListener('click', () => stockConfirmDialog.close());
+        confirmStockAdjustment.addEventListener('click', () => {
+            stockConfirmDialog.close();
+            stockAdjustmentConfirmed = true;
+            stockAdjustForm.requestSubmit();
+        });
+        stockConfirmDialog.addEventListener('click', event => {
+            if (event.target === stockConfirmDialog) stockConfirmDialog.close();
         });
     </script>
 @endpush
